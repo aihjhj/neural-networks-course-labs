@@ -1,0 +1,21 @@
+{
+  "RAVDESS": {
+    "train_actors": 20,
+    "test_actors": 4,
+    "actor_overlap": 0
+  },
+  "OMG": {
+    "train_source_videos": 110,
+    "validation_source_videos": 34,
+    "source_video_overlap": 14,
+    "same_clip_id_overlap": 0,
+    "validation_clips_from_shared_source": 125,
+    "validation_clips_from_unseen_source": 101,
+    "validation_clips_with_official_time_interval_overlap": 2,
+    "max_single_training_interval_overlap_seconds": 0.700629314496723,
+    "source_rule": "First directory with final numeric underscore suffix removed",
+    "task2_validation_clips": 125,
+    "task2_custom_test_clips": 101,
+    "task2_test_sources": 20
+  }
+}

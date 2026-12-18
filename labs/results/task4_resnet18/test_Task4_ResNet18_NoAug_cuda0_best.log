@@ -1,0 +1,22 @@
+2026-11-25 22:42:31,191:INFO:
+Valence (by frames, N=7211):
+   accuracy (<0.1): 24.463%
+   MAE=0.2763, RMSE=0.3603, CCC=0.3415
+   over-threshold error: mean=0.250, std=0.220
+Arousal (by frames, N=7211):
+   accuracy (<0.1): 30.412%
+   MAE=0.1866, RMSE=0.2275, CCC=0.3023
+   over-threshold error: mean=0.146, std=0.111
+---------
+
+2026-11-25 22:42:31,198:INFO:
+Valence (by clips, N=226):
+   accuracy (<0.1): 24.336%
+   MAE=0.2580, RMSE=0.3351, CCC=0.3728
+   over-threshold error: mean=0.225, std=0.205
+Arousal (by clips, N=226):
+   accuracy (<0.1): 29.204%
+   MAE=0.1796, RMSE=0.2155, CCC=0.3271
+   over-threshold error: mean=0.133, std=0.100
+---------
+

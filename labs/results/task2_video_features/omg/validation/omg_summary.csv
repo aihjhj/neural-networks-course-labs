@@ -1,0 +1,2 @@
+﻿Dataset,Split,Model,Features,Training_Frames,Evaluated_Frames,Evaluated_Clips,PCA,Frame_Acc,Frame_MacroF1,Clip_Acc,Clip_MacroF1,Clip_WeightedF1,Clip_Aggregation
+omg,validation,LogReg_noPCA,Coordinates+Geometry+Temporal,95050,6084,125,0,0.3024,0.2154,0.296,0.2146,0.317,majority_vote_first_frame_tie

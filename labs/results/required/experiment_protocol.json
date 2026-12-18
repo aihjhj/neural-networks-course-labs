@@ -1,0 +1,160 @@
+{
+  "scope": "core_and_additional_tasks",
+  "environment": "See requirements.txt and task-specific requirements for tasks 2 and 6",
+  "omg_evaluation_split": "course validation except for task 2 (125 validation, 101 custom test)",
+  "omg_independent_test_media": "missing_from_course_package",
+  "tasks": {
+    "1": {
+      "groups": [
+        "raw_coordinate_mean",
+        "aligned_geometry_mean"
+      ],
+      "methods": [
+        "PCA",
+        "PyTorch t-SNE"
+      ]
+    },
+    "2": {
+      "datasets": [
+        "RAVDESS test",
+        "OMG validation (125)",
+        "OMG custom source-held-out test (101, previously inspected)"
+      ],
+      "classifier": "LogReg_noPCA",
+      "clip_aggregation": "majority_vote_first_frame_tie",
+      "levels": [
+        "frame",
+        "clip"
+      ],
+      "additional_regression": {
+        "targets": [
+          "valence",
+          "arousal"
+        ],
+        "level": "clip",
+        "model": "Ridge",
+        "cv": "5-fold GroupKFold by original training source video",
+        "metrics": [
+          "MAE",
+          "RMSE",
+          "CCC",
+          "training-mean baseline RMSE"
+        ],
+        "training_clips": 1954,
+        "validation_clips": 125,
+        "test_clips": 101
+      },
+      "feature_comparison": {
+        "variants": {
+          "coordinates": 136,
+          "coordinates_geometry": 161,
+          "coordinates_geometry_temporal": 236
+        },
+        "classifier": "Same logistic regression and split for all three variants on each dataset",
+        "metric": "frame and clip macro F1"
+      }
+    },
+    "3": {
+      "datasets": [
+        "RAVDESS test",
+        "OMG validation"
+      ],
+      "features": [
+        "IS09_emotion",
+        "eGeMAPSv01a"
+      ],
+      "classifier": "SGDClassifier(log_loss)",
+      "levels": [
+        "frame",
+        "clip"
+      ],
+      "additional_regression": {
+        "targets": [
+          "valence",
+          "arousal"
+        ],
+        "level": "clip",
+        "model": "Ridge",
+        "cv": "5-fold GroupKFold by original training source video",
+        "metrics": [
+          "MAE",
+          "RMSE",
+          "CCC",
+          "training-mean baseline RMSE"
+        ],
+        "training_clips": 1954,
+        "validation_clips": 226
+      },
+      "evaluation_methods": [
+        "Accuracy.by_frames",
+        "Accuracy.by_clips"
+      ]
+    },
+    "4": {
+      "course_groups": [
+        1,
+        2
+      ],
+      "model": "ImageNet-pretrained ResNet18",
+      "loss": "MSE",
+      "difference": "horizontal_mirroring",
+      "epochs": 30,
+      "reuse": "Task4_Exp4_ResNet18_Pretrained_cuda0",
+      "training_dependency": "none",
+      "additional_objective": {
+        "paper": "https://arxiv.org/abs/1704.08619",
+        "formula": "1 - (CCC_valence + CCC_arousal) / 2",
+        "config": "pytorch_4/VEmotionNet/configs/config_resnet18_ccc.yml",
+        "verification": "analytic value, gradients, and two real GPU training steps"
+      }
+    },
+    "5": {
+      "course_groups": [
+        2,
+        3
+      ],
+      "model": "SimpleCNN3D",
+      "frames": 5,
+      "sampling_strides": [
+        1,
+        3
+      ],
+      "windows_per_clip": 8,
+      "epochs": 30,
+      "convolution_blocks": 4,
+      "convolution_channels": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "trainable_parameters": 1181346
+    },
+    "6": {
+      "model": "AudioCNN",
+      "source": "pytorch/AEmotionNet",
+      "device": "cpu",
+      "channels": 16,
+      "parameters": 2722,
+      "pooling": "masked temporal mean and population variance",
+      "loss": "standardized MSE + 0.75 * (1 - mean CCC)",
+      "seeds": [
+        1234,
+        2025,
+        3407
+      ],
+      "max_epochs": 20,
+      "patience": 5,
+      "min_delta": 0.0003,
+      "criterion": "min(val_mse - 0.03 * val_ccc)",
+      "selected": [
+        15,
+        14,
+        13
+      ],
+      "aggregation": "mean of predictions",
+      "control": "mean pooling",
+      "reference": "STPNet epoch 24"
+    }
+  }
+}

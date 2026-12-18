@@ -1,0 +1,288 @@
+\taskchapter{Сеть ResNet18 для регрессии эмоций}\label{task4}
+
+\noindent \textit{Влияние горизонтального отражения лица}\par
+
+\nonumbersection{Введение}
+
+Эмоциональное состояние представляется двумя непрерывными координатами. Valence отражает эмоциональный знак, а arousal — степень активации. В этой работе обе координаты оцениваются по отдельному кадру лица с помощью сверточной сети ResNet18. Прогноз для клипа равен среднему по его кадрам.
+
+Чтобы оценить влияние горизонтального отражения, две модели ResNet18 с начальными весами ImageNet обучались с одной и той же функцией потерь MSE. Отражение применялось только при обучении второй модели.
+
+\section{Цель работы и характеристика данных}
+
+\subsection{Постановка задачи}
+
+Цель состоит в адаптации ResNet18 для двухкоординатной регрессии и проверке влияния горизонтального отражения. Отражение меняет расположение деталей относительно сторон изображения. Метки valence и arousal при этом сохраняются. Оценка на обоих вариантах выполняется детерминированно на исходных кадрах.
+
+Средний клиповый CCC на курсовой валидации составляет 0,3500 без аугментации и 0,3556 с отражением. Во всех таблицах различаются измерения на кадрах и на клипах.
+
+\subsection{Разбиение OMG и отбор кадров}
+
+Использованы изображения лица и непрерывные целевые значения OMG-Emotion [2]. Парсер группирует записи аннотаций по клипам. Для каждого клипа равномерно выбирается до 32 кадров. Кадры, входящие в этот набор, используются во всех эпохах соответствующей части.
+
+Из 1~954 обучающих и 226 валидационных клипов OMG ни один клип не входит одновременно в обе выборки. Вместе с тем 14 исходных видеозаписей представлены в обеих частях. Из них получены 125 валидационных клипов, причем у двух пар фрагментов пересекаются временные интервалы. На долю новых источников приходится 101 клип.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Итоговые объемы данных}\label{t4-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.56\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.48\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Часть} & \textbf{Клипы} & \textbf{Исходные кадры} & \textbf{Используемые кадры} \\
+\midrule
+Обучение & 1~954 & 355~135 & 62~062 за эпоху \\
+Курсовая валидация & 226 & 42~956 & 7~211 за проход \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+При вычислении CCC каждый клип имеет одинаковый вес независимо от его продолжительности. Для этого прогнозы по всем отобранным кадрам сначала усредняются в пределах клипа.
+
+\section{Методика исследования}
+
+\subsection{Остаточная архитектура и вход}
+
+Цветной кадр приводится к RGB и размеру 128 $\times$ 128. По каналам используются средние ImageNet 123,675, 116,28 и 103,53 в шкале интенсивности 0–255. После вычитания применяются масштабы 0,01712475, 0,017507 и 0,01742919 соответственно.
+
+В ResNet18 [4] четыре стадии содержат по два остаточных блока. Внутри блока две свертки 3 $\times$ 3 формируют остаток F(x). К нему прибавляется вход или проекция входа S(x) при изменении размерности. Затем применяется ReLU.
+
+\[
+y = \operatorname{ReLU}\bigl(F(x)+S(x)\bigr)
+\]
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Формы основных тензоров}\label{t4-2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.84\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.11\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Этап} & \textbf{Тензор без батча} & \textbf{Обработка} \\
+\midrule
+Вход & 3 $\times$ 128 $\times$ 128 & Нормированный RGB \\
+Начальная свертка и максимум & 64 $\times$ 32 $\times$ 32 & Ядро 7 $\times$ 7 и пространственное уменьшение \\
+Стадии 1 и 2 & 64 $\times$ 32 $\times$ 32 $\to$ 128 $\times$ 16 $\times$ 16 & Остаточные блоки \\
+Стадии 3 и 4 & 256 $\times$ 8 $\times$ 8 $\to$ 512 $\times$ 4 $\times$ 4 & Углубление признаков \\
+Глобальное среднее и регрессор & 512 $\to$ 2 & Dropout 0,3 и линейный выход \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{Настройки сравнения и функция потерь}
+
+Предобученные веса ResNet18 загружаются из TorchVision. Классификационная головка заменяется слоем Dropout и линейным преобразованием 512 $\to$ 2. Две координаты выходят без softmax. Оптимизатор получает параметры всей сети. Проверенная модель имеет 11~177~538 обучаемых параметров в каждой группе.
+
+Используются Adam с шагом 0,0002, weight decay 0,0001 и размер обучающего батча 32. MultiStepLR уменьшает шаг в 5 раз на отметках 16 и 24. В зеркальной группе вероятность отражения учебного кадра равна 0,5. Параметр генераторов равен 1234.
+
+\[
+\operatorname{MSE} = \frac{\sum_i[(v_i-\hat v_i)^2+(a_i-\hat a_i)^2]}{2N}
+\]
+
+\subsection{Эпоха и критерии качества}
+
+Полная эпоха охватывает все 62~062 кадра за 1~940 батчей. Валидация проводится один раз после каждой эпохи. Модель сохраняется при максимальном среднем CCC по клипам. При равном значении учитываются меньшие валидационные потери.
+
+Согласованность прогноза с разметкой измеряется коэффициентом CCC Лина [3]. Он учитывает ковариацию, различие средних и масштаб вариации. Средний CCC рассчитывается как простое среднее коэффициентов для valence и arousal.
+
+\[
+\operatorname{CCC}(y,\hat y) = \frac{2\operatorname{cov}(y,\hat y)}{\operatorname{var}(y)+\operatorname{var}(\hat y)+(\mu_y-\mu_{\hat y})^2}
+\]
+
+MAE измеряет средний модуль ошибки, RMSE сильнее реагирует на крупные отклонения. Дополнительно вычисляется доля клипов с абсолютной ошибкой меньше 0,1. Это пороговая точность регрессии. Качество оценивается по непрерывным прогнозам.
+
+\section{Реализация}
+
+\subsection{Загрузка и обрезка в image\_\allowbreak{}processor.py}
+
+Изображение считывается средствами OpenCV в формате BGR. После преобразования в RGB кадр масштабируется с помощью билинейной интерполяции. При центральной обрезке положение верхнего левого угла определяется разностью размеров кадра и заданной области.
+
+\begin{exhibit}
+\codecaption{Обрезка по центру в TorchImageProcessor}\label{c4-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+top = (h - target_size) // 2
+left = (w - target_size) // 2
+image = image[top : top + target_size, left : left + target_size]
+\end{Verbatim}
+\end{exhibit}
+
+В обоих опытах размер после масштабирования и crop\_\allowbreak{}size равны 128, pad равен нулю, центральная обрезка отключена. Поэтому сохраняется весь кадр 128 $\times$ 128. Только в обучении второй модели возможна горизонтальная инверсия с вероятностью 0,5.
+
+\subsection{Совместное действие обрезки и отражения}
+
+Рассмотрим центральную область $96\times96$ в кадре $128\times128$. При нумерации с нуля ей соответствуют строки и столбцы с 16-го по 111-й включительно. После отражения порядок столбцов меняется на обратный. При нулевом среднем и единичном масштабе полученный тензор float32 размера $3\times96\times96$ поэлементно совпал с такой выборкой пикселей.
+
+\subsection{Регрессионная головка и условия сравнения}
+
+После глобального усреднения сеть преобразует 512 признаков изображения в два непрерывных значения. Для оценки на уровне клипа оба выхода усредняются по его кадрам раздельно.
+
+\begin{exhibit}
+\codecaption{Инициализация регрессора в models/pretrained\_\allowbreak{}net.py}\label{c4-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+from torchvision.models import ResNet18_Weights, resnet18
+
+weights = ResNet18_Weights.DEFAULT if use_pretrained else None
+self.net = resnet18(weights=weights)
+self.net.fc = nn.Sequential(
+    nn.Dropout(p=0.3),
+    nn.Linear(self.net.fc.in_features, num_classes),
+)
+\end{Verbatim}
+\end{exhibit}
+
+В обоих опытах совпадали начальные веса, гиперпараметры оптимизатора, расписание изменения скорости обучения, размер батча и продолжительность обучения. Единственным различием в подготовке обучающих изображений было горизонтальное отражение. При валидации изображения обрабатывались одинаково.
+
+\section{Результаты и их обсуждение}
+
+\subsection{Динамика и лучшие веса}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task04-01.png}
+\captionof{figure}{Потери и валидационный CCC двух вариантов ResNet18}\label{f4-1}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Метрики на курсовой валидации для сохраненных весов}\label{t4-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.61\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.77\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Группа} & \textbf{Эпоха} & \textbf{CCC V} & \textbf{CCC A} & \textbf{CCC сред.} & \textbf{MAE V} & \textbf{MAE A} \\
+\midrule
+Без аугментации & 16 & 0,3728 & 0,3271 & 0,3500 & 0,2580 & 0,1796 \\
+Отражение & 11 & 0,3732 & 0,3379 & 0,3556 & 0,2598 & 0,1714 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Клиповые ошибки, потери и пороговая точность на выбранной эпохе}\label{t4-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.4\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Группа} & \textbf{Потери} & \textbf{RMSE V} & \textbf{RMSE A} & \textbf{Точн. V, \%} & \textbf{Точн. A, \%} & \textbf{CCC на 30-й} \\
+\midrule
+Без аугментации & 0,0908 & 0,3351 & 0,2155 & 24,336 & 29,204 & 0,3157 \\
+Отражение & 0,0863 & 0,3339 & 0,2087 & 23,894 & 35,398 & 0,3356 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Лучшие веса получены на эпохе 16 без аугментации и 11 с отражением. Разность среднего CCC «отражение минус базовая группа» равна 0,0056.
+
+\subsection{Покадровые результаты и диагностика}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task04-02.png}
+\captionof{figure}{Прогнозы двух моделей на 226 валидационных клипах}\label{f4-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{CCC на уровне кадра и на новых для обучения исходных видео}\label{t4-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.92\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.92\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Группа} & \textbf{Кадры CCC V} & \textbf{Кадры CCC A} & \textbf{CCC сред. на 101 клипе} \\
+\midrule
+Без аугментации & 0,3415 & 0,3023 & 0,1638 \\
+Отражение & 0,3480 & 0,3191 & 0,2897 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Линия на диаграмме соответствует точному прогнозу. Разброс и положение точек относительно этой линии дополняют итоговую метрику. Диагностическая подгруппа содержит 101 клип из ранее не встречавшихся исходных видео и характеризует чувствительность к составу валидации.
+
+Разность среднего CCC на этой подгруппе равна 0,1259, на полной валидации — 0,0056. Результат подгруппы следует интерпретировать с учетом другого состава клипов и меньшего объема выборки.
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Ошибки и пороговая точность на 7~211 кадрах}\label{t4-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Группа} & \textbf{MAE V} & \textbf{MAE A} & \textbf{RMSE V} & \textbf{RMSE A} & \textbf{Точн. V, \%} & \textbf{Точн. A, \%} \\
+\midrule
+Без аугментации & 0,2763 & 0,1866 & 0,3603 & 0,2275 & 24,463 & 30,412 \\
+Отражение & 0,2751 & 0,1781 & 0,3540 & 0,2176 & 23,658 & 32,312 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{Парное сравнение до и после отражения}
+
+Прогнозы каждой модели усреднены по кадрам одного клипа. В парное сравнение вошли одинаковые 226 клипов OMG с совпадающей разметкой. По каждой координате сравнивается абсолютная ошибка двух моделей на одном клипе. Равенство фиксируется при разности не больше $10^{-6}$.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Изменение абсолютной ошибки при отражении}\label{t4-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.65\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Цель} & \textbf{Лучше с отражением} & \textbf{Хуже} & \textbf{MAE без / с} & \textbf{CCC без / с} \\
+\midrule
+Valence & 113 & 113 & 0,2580 / 0,2598 & 0,3728 / 0,3732 \\
+Arousal & 128 & 98 & 0,1796 / 0,1714 & 0,3271 / 0,3379 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Для arousal при отражении уменьшились MAE и RMSE, а CCC вырос с 0,3271 до 0,3379. Для valence число улучшившихся и ухудшившихся прогнозов одинаково, а MAE немного увеличилась. Таким образом, прирост среднего CCC на 0,0056 связан преимущественно с оценкой arousal.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Прогноз для первого валидационного клипа}\label{t4-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.76\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.76\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.24\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.24\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Цель} & \textbf{Эталон} & \textbf{Без отражения} & \textbf{С отражением} \\
+\midrule
+Valence & -0,1232 & 0,2479 & 0,1131 \\
+Arousal & 0,5822 & 0,3299 & 0,2144 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+В первом клипе отражение приблизило прогноз valence к разметке, но увеличило ошибку arousal. Этот пример иллюстрирует, почему наряду со средним CCC важно рассматривать каждую координату отдельно.
+
+\subsection{Дополнительное задание. Целевая функция CCC}
+
+Для сети VEmotionNet в модуле pytorch/common/losses.py реализована целевая функция из работы Tzirakis и соавторов [5]. Коэффициент согласия вычисляется отдельно для каждой координаты по объектам мини-батча, после чего оба коэффициента входят в функцию потерь с одинаковым весом.
+
+\[
+L=1-\frac{\operatorname{CCC}(\text{valence})+\operatorname{CCC}(\text{arousal})}{2}
+\]
+
+В CCCLoss к знаменателю каждого коэффициента прибавляется $\varepsilon=10^{-8}$. Это позволяет избежать деления на нуль, в частности при совпадении двух постоянных последовательностей.
+
+\begin{exhibit}
+\codecaption{Вычисление CCCLoss.forward}\label{c4-3}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+cov = torch.mean(pred_centered * gt_centered, dim=0)
+denom = var_pred + var_gt + (mean_pred - mean_gt) ** 2 + self.eps
+ccc = (2.0 * cov) / denom
+return 1.0 - torch.mean(ccc)
+\end{Verbatim}
+\end{exhibit}
+
+Значение CCCLoss на контрольном примере совпало с результатом независимого расчета. Численное дифференцирование подтвердило градиенты, полученные при обратном распространении. Прямой и обратный проходы выполнены успешно, в том числе проверена конечность потери при постоянных целевых значениях. В этой проверке вес CCCLoss равнялся 1,0. Обе модели в основном сравнении обучались с MSE.
+
+\ifdefined\SingleTask\clearpage\fi
+\section{Заключение}
+
+Обе модели ResNet18 обучались в течение 30 эпох с одной и той же инициализацией весов ImageNet. Качество оценивалось на 226 клипах OMG.
+
+На 7~211 валидационных кадрах, объединенных в 226 клипов, средний клиповый CCC составил 0,3500 без аугментации и 0,3556 с отражением. Разница в 0,0056 в основном объясняется ростом согласованности по arousal.
+
+Для функции потерь на основе CCC подтверждена корректность вычисления значения и градиента. Сравнение качества моделей, обученных с разными функциями потерь, в эксперимент не входило.
+
+При одном обучении каждой модели и отсутствии независимой тестовой выборки OMG нельзя судить об устойчивости небольшого преимущества отражения на других данных.
+
+\nonumbersection{Список использованных источников}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item Практические задания по курсу «Нейронные сети». Тема «Аудиовизуальное распознавание эмоций». Методические указания к заданию 4.
+
+\item Barros P. et al. The OMG-Emotion Behavior Dataset. IJCNN. 2018.\sourceurl{https://arxiv.org/abs/1803.05434}
+
+\item Lin L. I-K. A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics. 1989. Vol. 45. P. 255–268.\sourceurl{https://doi.org/10.2307/2532051}
+
+\item He K., Zhang X., Ren S., Sun J. Deep Residual Learning for Image Recognition. CVPR. 2016. P. 770–778.\sourceurl{https://doi.org/10.1109/CVPR.2016.90}
+
+\item Tzirakis P., Trigeorgis G., Nicolaou M. A., Schuller B., Zafeiriou S. End-to-End Multimodal Emotion Recognition using Deep Neural Networks. 2017.\sourceurl{https://arxiv.org/abs/1704.08619}
+
+\end{enumerate}\endgroup

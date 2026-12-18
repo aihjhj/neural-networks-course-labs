@@ -1,0 +1,5 @@
+split,depth,stride,span,clips,windows_per_clip,total_windows,clips_needing_tail_padding,clips_with_repeated_windows
+train,5,1,5,1954,8,15632,0,7
+train,5,3,13,1954,8,15632,8,14
+validation,5,1,5,226,8,1808,0,0
+validation,5,3,13,226,8,1808,0,0

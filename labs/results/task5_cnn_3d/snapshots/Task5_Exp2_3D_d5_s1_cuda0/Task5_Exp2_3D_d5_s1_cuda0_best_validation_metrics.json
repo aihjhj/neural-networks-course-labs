@@ -1,0 +1,18 @@
+{
+  "model_path": "results/task5_cnn_3d/snapshots/Task5_Exp2_3D_d5_s1_cuda0/Task5_Exp2_3D_d5_s1_cuda0_best.model",
+  "evaluation_split": "validation",
+  "target_order": "valence_arousal",
+  "test_file_list": "my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt",
+  "num_samples": 1808,
+  "num_clips": 226,
+  "test_loss": 0.5659284097167243,
+  "evaluation_loss": 0.5659284097167243,
+  "val_acc_valence": 24.336283185840706,
+  "val_mae_valence": 0.2746705114841461,
+  "val_rmse_valence": 0.3565177321434021,
+  "val_ccc_valence": 0.06595019980711486,
+  "val_acc_arousal": 31.41592920353982,
+  "val_mae_arousal": 0.21333390474319458,
+  "val_rmse_arousal": 0.2622227370738983,
+  "val_ccc_arousal": 0.10351186405024511
+}

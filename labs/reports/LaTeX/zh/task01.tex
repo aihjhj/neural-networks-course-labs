@@ -1,0 +1,365 @@
+\taskchapter{多维数据可视化}\label{task1}
+
+\noindent 基于 PyTorch 实现 t-SNE，并与 PCA 比较\par
+
+\nonumbersection{引言}
+
+仅凭人脸关键点的位置，能在多大程度上区分厌恶和惊讶？本实验从每帧的 68 个关键点构造片段特征，再分别用主成分分析（PCA）和基于 PyTorch 实现的 t-SNE 将每个片段映射为平面上的一个点。
+
+两种方法均在不使用情绪标签的条件下确定投影位置。投影完成后，再按真实类别着色并计算轮廓系数，比较不同特征和投影方法对类别分离程度的影响。
+
+\section{实验目的与数据特征}
+
+\subsection{问题定义}
+
+实验旨在构造能提高情绪可分性的特征，并实现保留局部邻域关系的非线性映射。为此，先计算每帧的表情特征，再构造两种片段表示，最后将它们投影到相同维度。
+
+实验在相同的片段上比较两种表示，避免样本构成差异干扰结果。轮廓系数比较一个样本与同类样本的平均距离，以及它与最近其他类别样本的平均距离。
+
+\subsection{RAVDESS 样本}
+
+RAVDESS [2] 包含演员表演的情绪语音录像。本实验使用课程清单 train\_\allowbreak{}data\_\allowbreak{}with\_\allowbreak{}landmarks.txt，选取厌恶（代码 7）和惊讶（代码 8）进行可视化。两种表示均从同一清单按相同顺序处理相同的片段。
+
+有效帧须含 68 个关键点，且几何特征值均为有限值。片段至少含三帧有效帧才纳入样本。两种表示基于同一组有效帧求均值，因此轮廓系数的差异反映的是表示变化，片段构成固定。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{原始数据和投影样本}\label{t1-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{指标} & \textbf{数值} \\
+\midrule
+筛选前清单中的帧数 & 33~087 \\
+厌恶／惊讶片段数 & 160 / 160 \\
+每张投影图上的点数 & 320 \\
+每个片段的原始坐标 & 136 个数值 \\
+每个片段的几何特征 & 16 个数值 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+原始坐标以像素为单位，均值会受头部位置和脸部大小影响。取几何特征的均值可更紧凑地描述关键点构型，同时保留眼睛和嘴巴张开的程度。对时间维求平均可以减弱录制时长的影响。
+
+\section{研究方法}
+
+\subsection{人脸对齐和特征}
+
+以演员 Actor\_01 的一个厌恶片段（类别 7）为例。所选片段含 13 行有效标注，每行末尾的 136 个数对应 68 对坐标。沿时间维求平均后，每个片段在特征矩阵中占一行。
+
+关键点从 0 开始编号，图像的 $y$ 轴向下。所选片段首帧中，两眼中心相距 78.893 像素。
+
+对每一帧，分别用六个关键点计算左右眼中心。按从零开始的编号，将坐标原点平移到鼻尖 $p_{30}$。双眼中心间距 d 用于确定尺度，图像坐标轴与双眼连线的夹角 $\theta$ 用于平面旋转。
+
+\[
+\tilde p_k = \frac{R(-\theta)\,(p_k-p_{30})}{d+\varepsilon}
+\]
+
+根据对齐后的关键点计算距离、比值和垂直位移。眼睛张开程度以两条垂直线段的平均长度与眼宽之比表示。唇部特征包括归一化后的张开高度以及高度与宽度之比。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{一帧的 16 项特征}\label{t1-2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.66\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.39\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{区域} & \textbf{数量} & \textbf{特征} \\
+\midrule
+嘴部与下颌 & 9 & 宽度、两种高度、两个比值、两侧嘴角高度、上唇和下巴位置 \\
+双眼 & 2 & 左右眼各自的张开系数 \\
+眉毛与鼻子 & 5 & 两侧眉毛高度、眉毛内端高度、两眉间距、鼻翼高度 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{以嘴部为例计算几何特征}
+
+用点 48 和 54 的距离表示嘴宽，点 51 和 57 的距离表示外唇高度。两段距离都除以眼间距。程序先为每帧计算高宽比，再对 13 帧的比值求平均。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{样例片段中的归一化嘴部测量值}\label{t1-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.36\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{测量对象} & \textbf{嘴宽} & \textbf{外唇高度} & \textbf{高宽比} \\
+\midrule
+首帧 & 0.8767 & 0.3944 & 0.4499 \\
+13 帧均值 & 0.8700 & 0.3895 & 0.4458 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{构造片段向量}
+
+对于有 T 个有效帧的片段，沿时间取均值。基线表示对 136 项原始坐标取平均，几何表示对 16 项表情特征取平均。长片段和短片段在图中各占一个点，权重相同。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{从单帧到投影的维度变化}\label{t1-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.44\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.56\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{阶段} & \textbf{维度} \\
+\midrule
+单帧关键点 & 68 $\times$ 2 \\
+片段原始坐标均值 & 1 $\times$ 136 \\
+对齐后片段几何特征均值 & 1 $\times$ 16 \\
+对全部样本降维后，该片段的坐标 & 1 $\times$ 2 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+13 帧样例展示了从单帧到片段的聚合过程。投影使用两类情绪的全部 320 个片段。
+
+\subsection{线性与非线性投影}
+
+投影前，对特征的每一列进行标准化。PCA 直接选取两个主成分。对于 t-SNE，先将输入向量降到至多 50 维。这一步中，原始坐标降到 50 维，几何特征为 16 维。
+
+t-SNE [3] 先计算条件邻域概率。对每个点，以二分搜索调整高斯核宽度，使熵对应于困惑度（perplexity）30。将条件概率对称化得到 P。低维投影使用自由度为 1 的 Student t 分布核。
+
+\[
+q_{ij} = \frac{(1+\lVert y_i-y_j\rVert^2)^{-1}}{\sum_{k\ne l}(1+\lVert y_k-y_l\rVert^2)^{-1}}
+\]
+
+\[
+D_{\mathrm{KL}}(P\parallel Q) = \sum_{i\ne j}p_{ij}\ln\!\left(\frac{p_{ij}}{q_{ij}}\right)
+\]
+
+\subsection{评价指标与参数}
+
+对某个点，计算它到同类点的平均距离 a，以及到最近其他类别中各点的平均距离 b。轮廓系数为 (b $-$ a) / max(a, b)。当类别重叠严重时，各点轮廓系数的平均值接近零。当类内聚集更紧密时，该值会增大。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{t-SNE 优化参数}\label{t1-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.12\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.88\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{参数} & \textbf{取值} \\
+\midrule
+投影维数／困惑度 & 2 / 30 \\
+优化器 Adam 的初始学习率 & 0.1 \\
+训练轮数／全批次中的样本对 & 1~000 / 102~080 对 \\
+随机数生成器的固定种子 & seed = 42 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\section{实现}
+
+\subsection{dataviz.py 中的片段聚合}
+
+AVDBParser 在 ungroup=False 时按片段组织帧。筛出类别 7 和 8 后，两张矩阵共用相同的帧。程序剔除关键点数量不为 68 的帧，以及特征中有非数值或无穷值的帧。
+
+\begin{exhibit}
+\codecaption{dataviz.py 中的片段聚合}\label{c1-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+if len(frame_feats) < 3:
+    continue
+frame_feats = np.asarray(frame_feats, dtype=np.float32)
+targets.append(label)
+raw_coords.append(np.mean(landmarks, axis=0))
+geometry_means.append(frame_feats.mean(axis=0))
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{在 tsne.py 中构造高维邻域分布}
+
+joint\_\allowbreak{}probabilities 先排除点 i 到自身的距离，再从该行其余平方距离中减去最小值。这会使该行最大的未归一化权重等于 1，归一化后公共因子抵消。
+
+\begin{exhibit}
+\codecaption{tsne.py 中的条件概率}\label{c1-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+weights = np.exp(-distances * precision[:, None])
+normalizer = weights.sum(axis=1)
+conditional = weights / normalizer[:, None]
+\end{Verbatim}
+\end{exhibit}
+
+precision 控制核宽。若行熵高于 ln(30)，则增大精度，使分布更集中。各行最大熵偏差低于 0.00001 或达到 60 次迭代后停止。最后按 $p_{ij}=[p(j\mid i)+p(i\mid j)]/(2N)$ 对称化。
+
+这里 $p(j\mid i)$ 表示以点 i 为中心选到近邻 j 的条件概率。两方向相加后，(i, j) 与 (j, i) 的权重相同。
+
+两种特征表示得到的 $P$ 均为对称矩阵，对角元素为零，全部元素之和与 1 的差小于 $10^{-12}$。
+
+\subsection{样本对构造与 KL 散度计算}
+
+\begin{exhibit}
+\codecaption{dataviz.py 中排除对角线}\label{c1-3}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+i, j = np.indices(pij.shape)
+i, j = i.ravel(), j.ravel()
+pij = pij.ravel().astype("float32")
+idx = i != j
+i, j, pij = i[idx], j[idx], pij[idx]
+\end{Verbatim}
+\end{exhibit}
+
+保留 320 $\times$ 319 = 102~080 个有序样本对。nn.Embedding 存储 320 $\times$ 2 个待训练的坐标参数，初值来自均值为 0、标准差为 0.0001 的正态分布。
+
+dataviz.py 遍历片段后返回两个特征矩阵和共用的标签向量。tsne.py 根据距离平方执行二分搜索及对称化。可训练坐标存储在 nn.Embedding 表中，一次查表即可取得参与各样本对的全部点的坐标。
+
+\begin{exhibit}
+\codecaption{tsne.py 中相似度与 KL 散度的计算片段}\label{c1-4}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+x_i = self.logits(i.long())
+x_j = self.logits(j.long())
+dist_sq = torch.sum((x_i - x_j) ** 2, dim=1)
+qij = 1.0 / (1.0 + dist_sq)
+eps = 1e-12
+qij = qij / (torch.sum(qij) + eps)
+pij_safe = torch.clamp(pij, min=eps)
+qij_safe = torch.clamp(qij, min=eps)
+return (pij * (torch.log(pij_safe) - torch.log(qij_safe))).sum()
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{在 wrapper.py 中更新坐标}
+
+\begin{exhibit}
+\codecaption{Wrapper.fit 中的优化步骤}\label{c1-5}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+for epoch in range(self.epochs):
+    self.optimizer.zero_grad()
+    loss = self.model(pij, i, j)
+    loss.backward()
+    self.optimizer.step()
+    loss_val = loss.item()
+    self.loss_history.append(loss_val)
+\end{Verbatim}
+\end{exhibit}
+
+为使 $Q$ 的归一化分母覆盖全部有序异点对，Wrapper.fit 使用全批次。训练共 1~000 轮，Adam 每轮更新一次坐标，KL 在更新前计算。
+
+两个对数的自变量下限均为 $10^{-12}$，从而避免计算零的对数。
+
+\section{结果与讨论}
+
+\subsection{降维前的类别分离验证}
+
+对每种表示分别按列标准化。用不同片段组成的无序点对计算平均欧氏距离，再用类间平均距离除以类内平均距离。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{标准化后片段之间的平均距离}\label{t1-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.24\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.8\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{特征表示} & \textbf{类内均值} & \textbf{类间均值} & \textbf{类间／类内} \\
+\midrule
+原始坐标 & 15.2723 & 16.0536 & 1.0512 \\
+对齐几何特征 & 5.0479 & 5.6760 & 1.1244 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+几何特征的类间／类内比值更高。两种表示的维数不同，绝对距离应在各自空间内理解。降维前的轮廓系数由 0.0484 升至 0.1019，t-SNE 图中的轮廓系数由 0.0140 升至 0.1435。两类仍有明显重叠，结论适用于选中的类别和片段。
+
+在几何特征中，厌恶和惊讶两类的眉毛内端相对高度均值分别为 0.2883 和 0.3354。两类嘴部高宽比均值却很接近，分别为 0.5390 和 0.5387。不同指标区分两类表情的能力有差异。
+
+\subsection{收敛性与定量比较}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task01-01.png}
+\captionof{figure}{原始坐标与几何特征的 KL 散度变化。横轴为训练轮次，纵轴为 KL 散度。蓝线表示原始坐标，橙线表示几何特征。}\label{f1-1}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{指定轮次的 KL 散度}\label{t1-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{特征} & \textbf{1} & \textbf{100} & \textbf{250} & \textbf{500} & \textbf{1~000} \\
+\midrule
+坐标 & 2.261760 & 0.794551 & 0.660001 & 0.614831 & 0.585542 \\
+几何 & 2.269450 & 0.747565 & 0.642775 & 0.614732 & 0.606310 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{特征及二维投影的轮廓系数}\label{t1-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.4\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.8\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{特征表示} & \textbf{投影前} & \textbf{PCA} & \textbf{PyTorch t-SNE} \\
+\midrule
+原始坐标 & 0.0484 & 0.0174 & 0.0140 \\
+对齐后的几何特征 & 0.1019 & 0.1141 & 0.1435 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+两次运行的 KL 散度都在第 1~000 轮达到最低。KL 散度衡量同一次运行中高、低维邻域概率分布的一致程度。轮廓系数单独评价已知类别的分离程度，用于比较两种特征表示。
+
+\subsection{PCA 的方差解释率}
+
+对按列标准化的矩阵 X，计算其转置与自身乘积的特征值。每个主成分的方差解释率为对应特征值占全部特征值之和的比例。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{前两个主成分的方差解释率}\label{t1-9}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.72\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{特征} & \textbf{第一主成分，\%} & \textbf{第二主成分，\%} & \textbf{合计，\%} \\
+\midrule
+原始坐标，136 维 & 32.21 & 20.56 & 52.77 \\
+几何特征，16 维 & 33.53 & 27.56 & 61.10 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{投影图比较}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task01-02.png}
+\captionof{figure}{16 项几何特征的 PCA 和 PyTorch t-SNE 投影。左图为 PCA，右图为 PyTorch t-SNE。Silhouette 为轮廓系数。蓝点表示厌恶（7），橙点表示惊讶（8）。}\label{f1-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task01-03.png}
+\captionof{figure}{136 项原始平均坐标的 PCA 和 PyTorch t-SNE 投影。左图为 PCA，右图为 PyTorch t-SNE。Silhouette 为轮廓系数。蓝点表示厌恶（7），橙点表示惊讶（8）。}\label{f1-3}
+\end{exhibit}
+
+在图 2 中，几何特征经 t-SNE 投影后出现较多同色点簇，但两类仍有重叠。图 3 使用原始坐标，PCA 的轮廓系数反而略高。比较图 2 与图 3 的右图，可以单独观察特征表示对 t-SNE 的影响。
+
+\subsection{十近邻的保留比例与类别一致性}
+
+对每个点按欧氏距离找出最近的十个其他点，共得到 3~200 条有向近邻关系。分别统计投影后仍保留的关系数、投影中同类近邻数。保留数以该组完整的标准化特征空间为基准。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{近邻保留数与同类近邻数}\label{t1-10}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.1\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.3\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{特征} & \textbf{方法} & \textbf{保留数} & \textbf{同类数} & \textbf{轮廓系数} \\
+\midrule
+136 & PCA & 1028 & 1754 & 0.0174 \\
+136 & t-SNE & 2201 & 2209 & 0.0140 \\
+16 & PCA & 1165 & 2051 & 0.1141 \\
+16 & t-SNE & 2129 & 2470 & 0.1435 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+采用几何特征时，t-SNE 保留了 66.53\% 的原近邻关系，PCA 保留了 36.41\%。两图中的同类近邻占比分别为 77.19\% 和 64.09\%，与图 2 的局部聚集现象一致。
+
+对原始坐标，t-SNE 保留了更多近邻，轮廓系数却略低于 PCA。轮廓系数考虑到整类样本的距离，所以局部同类点聚集时，两个类别整体仍可能重叠。
+
+\section{结论}
+
+在相同的 320 个片段上，从原始坐标改用对齐后的几何特征，标准化特征空间的轮廓系数从 0.0484 升至 0.1019。
+
+使用几何特征时，训练 1~000 轮的 t-SNE 轮廓系数为 0.1435，高于 PCA 的 0.1141。原始坐标下排序相反，说明非线性投影的优势与特征表示有关。
+
+本实验比较了两类表情的特征分布。片段均值忽略了动作顺序，关键点也不包含皮肤纹理，因此投影的分离程度不能直接解释为分类准确率。
+
+\nonumbersection{参考文献}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item 《神经网络》课程实践任务，主题为《音视频情绪识别》，实验 1 指导书。
+
+\item Livingstone S. R., Russo F. A. The Ryerson Audio-Visual Database of Emotional Speech and Song. PLOS ONE. 2018. Vol. 13, e0196391.\sourceurl{https://doi.org/10.1371/journal.pone.0196391}  题名译意 · 瑞尔森情绪语音和歌唱音视频数据库
+
+\item Van der Maaten L., Hinton G. Visualizing Data using t-SNE. Journal of Machine Learning Research. 2008. Vol. 9. P. 2579–2605.\sourceurl{https://jmlr.org/papers/v9/vandermaaten08a.html}  题名译意 · 用 t-SNE 可视化数据
+
+\end{enumerate}\endgroup

@@ -1,0 +1,355 @@
+[train_data_with_landmarks(1).txt] clips: 1120, raw frames: 33087
+Valid clips: 1120, feat shape: (31011, 236), unique labels: [np.int32(2), np.int32(3), np.int32(4), np.int32(5), np.int32(6), np.int32(7), np.int32(8)]
+[test_data_with_landmarks(1).txt] clips: 224, raw frames: 6839
+Valid clips: 224, feat shape: (6397, 236), unique labels: [np.int32(2), np.int32(3), np.int32(4), np.int32(5), np.int32(6), np.int32(7), np.int32(8)]
+
+--- Frame-level Report (coordinates) ---
+              precision    recall  f1-score   support
+
+           2       0.35      0.36      0.35       947
+           3       0.46      0.52      0.49       867
+           4       0.32      0.32      0.32       966
+           5       0.49      0.22      0.30       939
+           6       0.22      0.28      0.25       884
+           7       0.38      0.36      0.37       950
+           8       0.17      0.22      0.19       844
+
+    accuracy                           0.32      6397
+   macro avg       0.34      0.32      0.32      6397
+weighted avg       0.34      0.32      0.33      6397
+
+
+--- Clip-level Report (coordinates) ---
+              precision    recall  f1-score   support
+
+           2       0.35      0.41      0.38        32
+           3       0.54      0.66      0.59        32
+           4       0.36      0.31      0.33        32
+           5       0.46      0.19      0.27        32
+           6       0.28      0.31      0.29        32
+           7       0.42      0.44      0.43        32
+           8       0.24      0.28      0.26        32
+
+    accuracy                           0.37       224
+   macro avg       0.38      0.37      0.36       224
+weighted avg       0.38      0.37      0.36       224
+
+
+--- Frame-level Report (coordinates_geometry) ---
+              precision    recall  f1-score   support
+
+           2       0.34      0.39      0.36       947
+           3       0.43      0.53      0.47       867
+           4       0.33      0.35      0.34       966
+           5       0.54      0.18      0.27       939
+           6       0.25      0.30      0.27       884
+           7       0.40      0.33      0.36       950
+           8       0.18      0.22      0.20       844
+
+    accuracy                           0.33      6397
+   macro avg       0.35      0.33      0.33      6397
+weighted avg       0.36      0.33      0.33      6397
+
+
+--- Clip-level Report (coordinates_geometry) ---
+              precision    recall  f1-score   support
+
+           2       0.36      0.50      0.42        32
+           3       0.47      0.66      0.55        32
+           4       0.40      0.44      0.42        32
+           5       0.33      0.06      0.11        32
+           6       0.32      0.34      0.33        32
+           7       0.46      0.34      0.39        32
+           8       0.22      0.25      0.24        32
+
+    accuracy                           0.37       224
+   macro avg       0.37      0.37      0.35       224
+weighted avg       0.37      0.37      0.35       224
+
+
+--- Frame-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           2       0.49      0.47      0.48       947
+           3       0.62      0.60      0.61       867
+           4       0.43      0.33      0.37       966
+           5       0.97      0.36      0.52       939
+           6       0.36      0.37      0.37       884
+           7       0.40      0.40      0.40       950
+           8       0.27      0.53      0.35       844
+
+    accuracy                           0.43      6397
+   macro avg       0.50      0.44      0.44      6397
+weighted avg       0.51      0.43      0.44      6397
+
+
+--- Clip-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           2       0.43      0.47      0.45        32
+           3       0.63      0.59      0.61        32
+           4       0.38      0.31      0.34        32
+           5       1.00      0.38      0.55        32
+           6       0.39      0.38      0.38        32
+           7       0.42      0.41      0.41        32
+           8       0.29      0.53      0.37        32
+
+    accuracy                           0.44       224
+   macro avg       0.51      0.44      0.45       224
+weighted avg       0.51      0.44      0.45       224
+
+
+--- Clip-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           2       0.43      0.47      0.45        32
+           3       0.63      0.59      0.61        32
+           4       0.38      0.31      0.34        32
+           5       1.00      0.38      0.55        32
+           6       0.39      0.38      0.38        32
+           7       0.42      0.41      0.41        32
+           8       0.29      0.53      0.37        32
+
+    accuracy                           0.44       224
+   macro avg       0.51      0.44      0.45       224
+weighted avg       0.51      0.44      0.45       224
+
+train 1954 clips, 110 sources, [(0, 262), (1, 96), (2, 54), (3, 503), (4, 681), (5, 339), (6, 19)]
+validation 125 clips, 14 sources, [(0, 15), (1, 11), (2, 5), (3, 43), (4, 35), (5, 12), (6, 4)]
+test 101 clips, 20 sources, [(0, 6), (1, 7), (2, 5), (3, 28), (4, 32), (5, 21), (6, 2)]
+[train_data_with_landmarks.txt] clips: 1954, raw frames: 355135
+Valid clips: 1954, feat shape: (95050, 236), unique labels: [np.int32(0), np.int32(1), np.int32(2), np.int32(3), np.int32(4), np.int32(5), np.int32(6)]
+[valid_data_with_landmarks.txt] clips: 125, raw frames: 21095
+Valid clips: 125, feat shape: (6084, 236), unique labels: [np.int32(0), np.int32(1), np.int32(2), np.int32(3), np.int32(4), np.int32(5), np.int32(6)]
+[test_data_with_landmarks.txt] clips: 101, raw frames: 21861
+Valid clips: 101, feat shape: (4922, 236), unique labels: [np.int32(0), np.int32(1), np.int32(2), np.int32(3), np.int32(4), np.int32(5), np.int32(6)]
+
+--- Frame-level Report (coordinates) ---
+              precision    recall  f1-score   support
+
+           0       0.22      0.18      0.19       741
+           1       0.12      0.18      0.14       530
+           2       0.06      0.15      0.09       250
+           3       0.63      0.36      0.46      2096
+           4       0.63      0.19      0.29      1690
+           5       0.09      0.18      0.12       577
+           6       0.03      0.19      0.05       200
+
+    accuracy                           0.24      6084
+   macro avg       0.25      0.20      0.19      6084
+weighted avg       0.44      0.24      0.29      6084
+
+
+--- Clip-level Report (coordinates) ---
+              precision    recall  f1-score   support
+
+           0       0.25      0.13      0.17        15
+           1       0.06      0.09      0.07        11
+           2       0.11      0.20      0.14         5
+           3       0.78      0.42      0.55        43
+           4       0.78      0.20      0.32        35
+           5       0.06      0.17      0.09        12
+           6       0.04      0.25      0.07         4
+
+    accuracy                           0.26       125
+   macro avg       0.30      0.21      0.20       125
+weighted avg       0.53      0.26      0.32       125
+
+
+--- Frame-level Report (coordinates_geometry) ---
+              precision    recall  f1-score   support
+
+           0       0.19      0.16      0.18       741
+           1       0.07      0.09      0.08       530
+           2       0.06      0.19      0.10       250
+           3       0.63      0.36      0.46      2096
+           4       0.53      0.20      0.29      1690
+           5       0.07      0.13      0.09       577
+           6       0.02      0.12      0.04       200
+
+    accuracy                           0.23      6084
+   macro avg       0.23      0.18      0.18      6084
+weighted avg       0.41      0.23      0.28      6084
+
+
+--- Clip-level Report (coordinates_geometry) ---
+              precision    recall  f1-score   support
+
+           0       0.29      0.13      0.18        15
+           1       0.00      0.00      0.00        11
+           2       0.08      0.20      0.11         5
+           3       0.75      0.49      0.59        43
+           4       0.64      0.26      0.37        35
+           5       0.00      0.00      0.00        12
+           6       0.00      0.00      0.00         4
+
+    accuracy                           0.26       125
+   macro avg       0.25      0.15      0.18       125
+weighted avg       0.48      0.26      0.33       125
+
+
+--- Frame-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           0       0.18      0.16      0.17       741
+           1       0.11      0.19      0.14       530
+           2       0.09      0.20      0.13       250
+           3       0.66      0.55      0.60      2096
+           4       0.53      0.15      0.24      1690
+           5       0.12      0.21      0.15       577
+           6       0.06      0.20      0.09       200
+
+    accuracy                           0.30      6084
+   macro avg       0.25      0.24      0.22      6084
+weighted avg       0.42      0.30      0.33      6084
+
+
+--- Clip-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           0       0.14      0.13      0.14        15
+           1       0.16      0.27      0.20        11
+           2       0.10      0.20      0.13         5
+           3       0.64      0.53      0.58        43
+           4       0.50      0.14      0.22        35
+           5       0.10      0.17      0.12        12
+           6       0.07      0.25      0.11         4
+
+    accuracy                           0.30       125
+   macro avg       0.24      0.24      0.21       125
+weighted avg       0.41      0.30      0.32       125
+
+
+--- Clip-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           0       0.14      0.13      0.14        15
+           1       0.16      0.27      0.20        11
+           2       0.10      0.20      0.13         5
+           3       0.64      0.53      0.58        43
+           4       0.50      0.14      0.22        35
+           5       0.10      0.17      0.12        12
+           6       0.07      0.25      0.11         4
+
+    accuracy                           0.30       125
+   macro avg       0.24      0.24      0.21       125
+weighted avg       0.41      0.30      0.32       125
+
+
+--- Frame-level Report (coordinates) ---
+              precision    recall  f1-score   support
+
+           0       0.15      0.31      0.20       300
+           1       0.11      0.21      0.15       350
+           2       0.07      0.19      0.10       250
+           3       0.53      0.27      0.35      1386
+           4       0.51      0.27      0.35      1541
+           5       0.19      0.15      0.17      1014
+           6       0.00      0.00      0.00        81
+
+    accuracy                           0.23      4922
+   macro avg       0.22      0.20      0.19      4922
+weighted avg       0.37      0.23      0.27      4922
+
+
+--- Clip-level Report (coordinates) ---
+              precision    recall  f1-score   support
+
+           0       0.12      0.33      0.18         6
+           1       0.20      0.29      0.24         7
+           2       0.00      0.00      0.00         5
+           3       0.73      0.39      0.51        28
+           4       0.60      0.38      0.46        32
+           5       0.15      0.10      0.12        21
+           6       0.00      0.00      0.00         2
+
+    accuracy                           0.29       101
+   macro avg       0.26      0.21      0.22       101
+weighted avg       0.45      0.29      0.34       101
+
+
+--- Frame-level Report (coordinates_geometry) ---
+              precision    recall  f1-score   support
+
+           0       0.12      0.24      0.16       300
+           1       0.11      0.19      0.14       350
+           2       0.03      0.09      0.05       250
+           3       0.56      0.27      0.37      1386
+           4       0.50      0.26      0.34      1541
+           5       0.20      0.17      0.18      1014
+           6       0.00      0.02      0.01        81
+
+    accuracy                           0.23      4922
+   macro avg       0.22      0.18      0.18      4922
+weighted avg       0.37      0.23      0.27      4922
+
+
+--- Clip-level Report (coordinates_geometry) ---
+              precision    recall  f1-score   support
+
+           0       0.10      0.17      0.12         6
+           1       0.14      0.14      0.14         7
+           2       0.00      0.00      0.00         5
+           3       0.73      0.39      0.51        28
+           4       0.56      0.31      0.40        32
+           5       0.19      0.19      0.19        21
+           6       0.00      0.00      0.00         2
+
+    accuracy                           0.27       101
+   macro avg       0.25      0.17      0.20       101
+weighted avg       0.43      0.27      0.33       101
+
+
+--- Frame-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           0       0.18      0.74      0.29       300
+           1       0.09      0.15      0.11       350
+           2       0.01      0.02      0.01       250
+           3       0.58      0.46      0.51      1386
+           4       0.75      0.30      0.42      1541
+           5       0.35      0.23      0.28      1014
+           6       0.00      0.00      0.00        81
+
+    accuracy                           0.33      4922
+   macro avg       0.28      0.27      0.23      4922
+weighted avg       0.49      0.33      0.36      4922
+
+
+--- Clip-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           0       0.15      0.67      0.25         6
+           1       0.00      0.00      0.00         7
+           2       0.00      0.00      0.00         5
+           3       0.57      0.46      0.51        28
+           4       0.71      0.31      0.43        32
+           5       0.36      0.24      0.29        21
+           6       0.00      0.00      0.00         2
+
+    accuracy                           0.32       101
+   macro avg       0.26      0.24      0.21       101
+weighted avg       0.47      0.32      0.35       101
+
+
+--- Clip-level Report (LogReg_noPCA) ---
+              precision    recall  f1-score   support
+
+           0       0.15      0.67      0.25         6
+           1       0.00      0.00      0.00         7
+           2       0.00      0.00      0.00         5
+           3       0.57      0.46      0.51        28
+           4       0.71      0.31      0.43        32
+           5       0.36      0.24      0.29        21
+           6       0.00      0.00      0.00         2
+
+    accuracy                           0.32       101
+   macro avg       0.26      0.24      0.21       101
+weighted avg       0.47      0.32      0.35       101
+
+ target  validation_clips      mae     rmse      ccc  baseline_rmse  alpha  training_clips  features
+valence               125 0.343338 0.423938 0.088523       0.420387 1000.0            1954       236
+arousal               125 0.180576 0.226023 0.065295       0.234916 1000.0            1954       236
+ target  test_clips      mae     rmse      ccc  baseline_rmse  alpha  training_clips  features
+valence         101 0.239723 0.308850 0.076337       0.269891 1000.0            1954       236
+arousal         101 0.181411 0.214741 0.125087       0.220185 1000.0            1954       236

@@ -1,0 +1,3 @@
+split,level,samples,target_annotation,accuracy,macro_f1,weighted_f1
+validation,frame,158429,clip emotion,0.24051152251166139,0.15376524568258126,0.24940951837657704
+validation,clip,226,clip emotion,0.30973451327433627,0.15076729616577816,0.24510118777742326

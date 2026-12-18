@@ -1,0 +1,44 @@
+{
+  "mean_1234": {
+    "params": 2690,
+    "epoch": 11,
+    "max_prediction_difference": 5.960464477539063e-08,
+    "train": 1954,
+    "validation": 226
+  },
+  "mean_2025": {
+    "params": 2690,
+    "epoch": 19,
+    "max_prediction_difference": 8.195638656616211e-08,
+    "train": 1954,
+    "validation": 226
+  },
+  "mean_3407": {
+    "params": 2690,
+    "epoch": 3,
+    "max_prediction_difference": 5.960464477539063e-08,
+    "train": 1954,
+    "validation": 226
+  },
+  "mean_var_1234": {
+    "params": 2722,
+    "epoch": 15,
+    "max_prediction_difference": 8.940696716308594e-08,
+    "train": 1954,
+    "validation": 226
+  },
+  "mean_var_2025": {
+    "params": 2722,
+    "epoch": 14,
+    "max_prediction_difference": 9.685754776000977e-08,
+    "train": 1954,
+    "validation": 226
+  },
+  "mean_var_3407": {
+    "params": 2722,
+    "epoch": 13,
+    "max_prediction_difference": 1.1920928955078125e-07,
+    "train": 1954,
+    "validation": 226
+  }
+}

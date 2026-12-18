@@ -1,0 +1,2 @@
+﻿epoch,step,iter,val_loss,val_mean_ccc,val_acc_valence,val_acc_arousal,val_ccc_valence,val_ccc_arousal,val_mae_valence,val_mae_arousal,val_rmse_valence,val_rmse_arousal,frame_acc_valence,frame_acc_arousal,frame_ccc_valence,frame_ccc_arousal,monitor_value,monitor_name,is_best
+1,,2,0.9985979843139648,-0.08565278919078684,0.0,20.000000298023224,-0.0576459029833832,-0.11365967539819047,0.9785487055778503,0.5558890700340271,1.0863193273544312,0.7310253381729126,3.999999910593033,15.999999642372131,-0.05551344815128194,-0.1022875613974233,-0.08565278919078684,val_mean_ccc,True

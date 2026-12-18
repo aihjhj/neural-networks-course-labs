@@ -1,0 +1,329 @@
+\taskchapter{基于语音的情绪分类}\label{task3}
+
+\noindent openSMILE 声学特征比较\par
+
+\nonumbersection{引言}
+
+语音中的基频、强度和音色会随情绪而变化。本实验使用 OpenSMILE 的 IS09\_emotion 与 eGeMAPSv01a 两套配置，将录音转换为短时声学特征序列。
+
+在每个数据集上分别训练同一类型的线性分类器，比较两套特征对短时声学帧和完整录音的分类效果。
+
+\section{实验目的与数据特征}
+
+\subsection{问题定义}
+
+实验旨在评估不同声学特征对情绪分类的影响。两种方案在相同的 RAVDESS 和 OMG 片段上比较，采用相同的标准化、分类器和概率聚合设置。
+
+在 RAVDESS 测试集上，eGeMAPSv01a 的帧级 Macro-F1 较高，IS09 的片段级指标较高。在 OMG 课程验证集上，IS09 在两个层级上都占优。混淆矩阵展示了造成差异的具体类别。
+
+\subsection{数据划分与标签}
+
+RAVDESS [2] 包含演员表演的情绪语音。课程解析器剔除中性类别。训练集包含 20 名演员，测试集包含另外 4 名。OMG [3] 沿用课程提供的训练和验证划分。
+
+每个声学帧继承完整片段的标签，数据只在片段层面标注情绪。因此，帧级指标反映短时片段与整条录音标签的一致程度。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{实验中的片段数与类别数}\label{t3-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.72\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{数据集} & \textbf{训练集} & \textbf{评估集} & \textbf{类别数} \\
+\midrule
+RAVDESS & 1~120 个片段 & 224 个片段，测试 & 7 \\
+OMG & 1~954 个片段 & 226 个片段，验证 & 7 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+RAVDESS 的类别编码为 2–8。OMG 的编码为 0–6，包含中性（4）。混淆矩阵相关说明给出了各代码，各数据集分别处理。
+
+OMG 验证集中有 125 个片段来自训练集也包含的 14 个源视频。两部分的片段标识互不相同，其中两对片段的时间区间部分重叠。
+
+\section{研究方法}
+
+\subsection{OpenSMILE 帧级特征}
+
+OpenSMILE 2.3.0 [4] 逐片段读取 WAV。参数 -lldcsvoutput 的输出包含一系列低层描述符（LLD）。删除名称与辅助时间戳列，提取数值并将非有限值标记为缺失。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{比较的配置}\label{t3-2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.78\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.54\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{配置} & \textbf{LLD 列数} & \textbf{描述} \\
+\midrule
+IS09\_\allowbreak{}emotion & 32 & 韵律、发声和频谱特征及其一阶差分 \\
+eGeMAPSv01a & 23 & 对频率、能量、频谱和嗓音质量的紧凑扩展描述 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+IS09 来自 INTERSPEECH 2009 任务 [5]，这里使用各窗口的描述符值及差分。eGeMAPS [6] 按可解释的物理属性划分特征组，这里同样取逐帧值。两种配置都按帧处理，不使用整段录音上的统计泛函。表中的列数为本实验软件输出的维数。
+
+对同一片段，两种配置可能提取出数量不同的有效帧。评估片段的集合保持一致，因此片段级指标更直接地比较两种配置对同样录音的处理质量。
+
+\subsection{训练与概率平均}
+
+Pipeline 由中位数填补、StandardScaler 和使用对数损失的线性 SGDClassifier 组成。启用类别权重平衡，随机种子为 42。各次运行的填补和标准化参数均在各自的训练行上拟合。
+
+较长的录音会产生更多行，因此每行权重与其所属片段的帧数成反比。权重除以其均值后传入分类器。计入类别权重前，各片段的总贡献相同。
+
+\[
+w_t \propto \frac{1}{T_i}
+\]
+
+\[
+\hat y_i = \arg\max_k \left[\frac{1}{T_i}\sum_t p_t(k)\right]
+\]
+
+\subsection{评价流程}
+
+每帧取概率最大的类别。每个片段先沿时间平均各类别的概率，再取概率最大的类别，因此保留了帧级分类器的置信信息。代码中使用求和，对 argmax 而言等价于取平均，因为除数只取决于片段且对该片段的所有类别相同。
+
+Macro-F1 对各类别的 F1 取平均。准确率单独衡量正确分类的比例。按行归一化的混淆矩阵，其对角线值是各类别的召回率。帧级和片段级指标以不同单位统计。
+
+\section{实现}
+
+\subsection{从 WAV 到声学帧矩阵}
+
+calc\_\allowbreak{}features 对每条录音调用 process\_\allowbreak{}frames。SMILExtract 用 -I 指定输入 WAV，-C 指定配置，-lldcsvoutput 指定逐帧输出表。
+
+\begin{exhibit}
+\codecaption{process\_\allowbreak{}frames 读取 openSMILE 输出}\label{c3-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+table = pd.read_csv(output, sep=";")
+table = table.drop(columns=["name", "frameTime", "frameIndex"],
+                   errors="ignore")
+features = table.apply(pd.to_numeric, errors="coerce").to_numpy(
+    dtype=np.float32)
+features[~np.isfinite(features)] = np.nan
+\end{Verbatim}
+\end{exhibit}
+
+config/IS09\_\allowbreak{}emotion.conf 和 config/gemaps/eGeMAPSv01a.conf 分别产生 32 列和 23 列。遇到空矩阵时程序报错。缺失值填补使用的中位数只在训练集上估计。
+
+\subsection{求预测概率与片段标签}
+
+classification 输出声学帧和片段预测。按每段的帧数展开片段标签，再用 Accuracy.by\_frames 和 Accuracy.by\_clips 计算相应层级的 F1 与混淆矩阵。
+
+\begin{exhibit}
+\codecaption{main.py 中的分类器与时间聚合}\label{c3-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+model = Pipeline([
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler()),
+    ("clf", SGDClassifier(loss="log_loss", class_weight="balanced",
+                          random_state=42)),
+])
+weights = np.repeat(1.0 / train_lengths, train_lengths)
+model.fit(X_train, y_train, clf__sample_weight=weights / weights.mean())
+probabilities = model.predict_proba(X_eval)
+classes = model.classes_
+frame_prediction = classes[np.argmax(probabilities, axis=1)]
+starts = np.r_[0, np.cumsum(eval_lengths[:-1])]
+clip_prediction = classes[np.argmax(
+    np.add.reduceat(probabilities, starts, axis=0), axis=1)]
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{帧数分布与两种聚合方法}
+
+以帧级多数投票对照概率求和，考察分类置信度对片段决策的影响。最高票并列时选最先出现的并列类别。表 3 最后一列为两种方法给出不同预测的片段数。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{投票与概率聚合的结果差异}\label{t3-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.14\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.66\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.78\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.44\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{数据集} & \textbf{特征集} & \textbf{最少帧} & \textbf{帧数中位数} & \textbf{最多帧} & \textbf{分歧片段数} \\
+\midrule
+RAVDESS & IS09 & 309 & 377.5 & 510 & 81 / 224 \\
+RAVDESS & eGeMAPS & 306 & 374 & 506 & 126 / 224 \\
+OMG & IS09 & 103 & 803.5 & 1083 & 41 / 226 \\
+OMG & eGeMAPS & 100 & 800 & 1080 & 43 / 226 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+以 RAVDESS 的 eGeMAPS 为例，两种方法在 126 个片段上给出了不同预测。投票只保留每帧最高概率的类别。若某类在各帧都排第二且概率一直较高，累加后也可能赢得整个片段。
+
+\section{结果与讨论}
+
+\subsection{帧级和片段级指标}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级分类指标与片段级 Macro-F1}\label{t3-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.77\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.7\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{数据集与特征} & \textbf{帧数} & \textbf{帧级准确率} & \textbf{帧级 Macro-F1} & \textbf{帧级 Weighted-F1} & \textbf{片段数} & \textbf{片段级 Macro-F1} \\
+\midrule
+RAVDESS IS09 & 85~149 & 0.2075 & 0.2028 & 0.2033 & 224 & 0.3464 \\
+RAVDESS eGeMAPS & 84~389 & 0.2225 & 0.2154 & 0.2157 & 224 & 0.2820 \\
+OMG IS09 & 158~429 & 0.2405 & 0.1538 & 0.2494 & 226 & 0.1508 \\
+OMG eGeMAPS & 157~613 & 0.2375 & 0.1435 & 0.2421 & 226 & 0.1408 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+对类别 k，按 F1 = 2TP / (N + M) 计算。N 为真实样本数，M 为预测成该类的样本数，TP 为正确识别数。表 5 和表 6 的前两列 F1 按声学帧计算，后两列按片段计算。
+
+\subsection{RAVDESS 测试集}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task03-01.png}
+\captionof{figure}{RAVDESS 上 IS09 的帧级和片段级结果。左图为帧级，右图为片段级。纵轴为真实类别代码，横轴为预测类别代码。颜色表示按行归一化后的比例。}\label{f3-1}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task03-02.png}
+\captionof{figure}{RAVDESS 上 eGeMAPS 的帧级和片段级结果。左图为帧级，右图为片段级。纵轴为真实类别代码，横轴为预测类别代码。颜色表示按行归一化后的比例。}\label{f3-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{RAVDESS 七类情绪的 F1}\label{t3-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.32\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.14\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{类别} & \textbf{片段数} & \textbf{帧 IS09} & \textbf{帧 eGeMAPS} & \textbf{片段 IS09} & \textbf{片段 eGeMAPS} \\
+\midrule
+2 平静 & 32 & 0.2622 & 0.3200 & 0.6415 & 0.6582 \\
+3 快乐 & 32 & 0.1690 & 0.1474 & 0.2947 & 0.0556 \\
+4 悲伤 & 32 & 0.2205 & 0.1760 & 0.3636 & 0.3333 \\
+5 愤怒 & 32 & 0.2661 & 0.2791 & 0.5763 & 0.4267 \\
+6 恐惧 & 32 & 0.2546 & 0.2547 & 0.3333 & 0.3182 \\
+7 厌恶 & 32 & 0.0877 & 0.1233 & 0.0588 & 0.0000 \\
+8 惊讶 & 32 & 0.1598 & 0.2069 & 0.1562 & 0.1818 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+IS09 的片段级 Macro-F1 高出 0.0644。eGeMAPS 未正确识别任何厌恶（7）片段。两种配置的类别 F1 最高值都出现在平静（2）类别。
+
+\subsection{OMG 课程验证集}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task03-03.png}
+\captionof{figure}{OMG 上 IS09 的帧级和片段级结果。左图为帧级，右图为片段级。纵轴为真实类别代码，横轴为预测类别代码。颜色表示按行归一化后的比例。}\label{f3-3}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task03-04.png}
+\captionof{figure}{OMG 上 eGeMAPS 的帧级和片段级结果。左图为帧级，右图为片段级。纵轴为真实类别代码，横轴为预测类别代码。颜色表示按行归一化后的比例。}\label{f3-4}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{OMG 七类情绪的 F1}\label{t3-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.32\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.14\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{类别} & \textbf{片段数} & \textbf{帧 IS09} & \textbf{帧 eGeMAPS} & \textbf{片段 IS09} & \textbf{片段 eGeMAPS} \\
+\midrule
+0 愤怒 & 21 & 0.0781 & 0.1316 & 0.0000 & 0.1379 \\
+1 厌恶 & 18 & 0.0552 & 0.0055 & 0.0000 & 0.0000 \\
+2 恐惧 & 10 & 0.0955 & 0.0577 & 0.1176 & 0.0000 \\
+3 快乐 & 71 & 0.2905 & 0.2903 & 0.2083 & 0.2745 \\
+4 中性 & 67 & 0.3775 & 0.3642 & 0.4516 & 0.4679 \\
+5 悲伤 & 33 & 0.1702 & 0.1448 & 0.2778 & 0.1053 \\
+6 惊讶 & 6 & 0.0093 & 0.0101 & 0.0000 & 0.0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+OMG 类别代码依次对应愤怒（0）、厌恶（1）、恐惧（2）、快乐（3）、中性（4）、悲伤（5）和惊讶（6）。两种模型最常见的混淆都是将快乐片段判为中性，IS09 有 47 例，eGeMAPS 有 43 例。
+
+IS09 的片段级 Macro-F1 为 0.1508，比 eGeMAPS 高 0.0100。两个方案对惊讶和厌恶的召回率均为零，因此两者的片段级准确率 0.3097 明显高于 Macro-F1。
+
+RAVDESS 上，IS09 的片段级 F1 优势在快乐类最明显。OMG 只有 67 个中性片段，两种模型却分别预测了 150 和 151 个中性片段。两种模型都没有把任何 OMG 片段判为厌恶。
+
+\subsection{相同录音上的配对比较}
+
+两套 OpenSMILE 配置产生的声学帧数不同，但输入录音相同。以片段为单位可在相同的评估对象上比较两组特征。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{完整录音的分类结果}\label{t3-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.25\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估集} & \textbf{特征} & \textbf{准确率} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+RAVDESS 测试集 & IS09 & 0.3527 & 0.3464 & 0.3464 \\
+RAVDESS 测试集 & eGeMAPS & 0.3348 & 0.2820 & 0.2820 \\
+OMG 课程验证集 & IS09 & 0.3097 & 0.1508 & 0.2451 \\
+OMG 课程验证集 & eGeMAPS & 0.3097 & 0.1408 & 0.2531 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{两种模型在同一批片段上的正确预测}\label{t3-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.25\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.95\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{片段} & \textbf{仅 IS09 正确} & \textbf{仅 eGeMAPS 正确} & \textbf{均正确} & \textbf{均错误} \\
+\midrule
+RAVDESS，224 个 & 28 & 24 & 51 & 121 \\
+OMG，226 个 & 11 & 11 & 59 & 145 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+在 OMG 上，两种模型各答对 70 个片段，共同答对 59 个。两者准确率相同，但错误分布不同，因此 Macro-F1 和 Weighted-F1 也不同。
+
+声学帧沿用片段的情绪标签。在 RAVDESS 上，eGeMAPS 的帧级 Macro-F1 较高，但逐帧概率汇总成片段预测后，IS09 的片段级 Macro-F1 较高。帧级和片段级指标应分别解读。
+
+\subsection{附加任务 · 效价与唤醒度回归}
+
+对每项声学特征计算时间均值和标准差。IS09\_\allowbreak{}emotion 的片段向量为 64 维，eGeMAPSv01a 为 46 维。回归目标由片段标注取均值得到。
+
+每套特征分别在 OMG 的 1~954 个片段上训练岭回归。中位数填补与标准化在各折的训练部分拟合。五折按原始视频划分。IS09\_\allowbreak{}emotion 和 eGeMAPSv01a 选定的 $\alpha$ 都是 1~000。基线为训练集目标均值。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{在 226 个 OMG 片段上的回归结果}\label{t3-9}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.32\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.78\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.5\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{特征} & \textbf{目标} & \textbf{MAE} & \textbf{RMSE} & \textbf{CCC} & \textbf{均值预测的 RMSE} \\
+\midrule
+IS09\_\allowbreak{}emotion & valence & 0.2734 & 0.3549 & 0.0684 & 0.3610 \\
+IS09\_\allowbreak{}emotion & arousal & 0.1738 & 0.2153 & 0.1645 & 0.2285 \\
+eGeMAPSv01a & valence & 0.2804 & 0.3602 & 0.0257 & 0.3610 \\
+eGeMAPSv01a & arousal & 0.1747 & 0.2159 & 0.1526 & 0.2285 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+IS09\_emotion 在两个回归目标上的 RMSE 均较低，效价的差距更明显。CCC 同时考虑偏移和尺度差异，两套配置的 CCC 均较低，尤其是效价。
+
+\clearpage
+
+\section{结论}
+
+对各帧的类别概率取平均后，IS09 在两个数据集上的片段级 Macro-F1 均较高。eGeMAPS 在 RAVDESS 上的帧级优势没有延续到片段级。声学帧继承录音的整体标签，较长录音包含更多帧，对帧级结果的影响也更大。
+
+在附加的岭回归实验中，IS09 的效价和唤醒度 RMSE 分别为 0.3549 和 0.2153，两项均低于训练集均值基线。
+
+在 OMG 上，模型倾向于预测中性情绪，其他类别的召回率因而受到影响。课程数据中缺少独立测试集的录音，文中 OMG 得分均来自课程验证集。
+
+\nonumbersection{参考文献}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item 《神经网络》课程实践任务，主题为《音视频情绪识别》，实验 3 指导书。
+
+\item Livingstone S. R., Russo F. A. The Ryerson Audio-Visual Database of Emotional Speech and Song. PLOS ONE. 2018. Vol. 13, e0196391.\sourceurl{https://doi.org/10.1371/journal.pone.0196391}  题名译意 · 瑞尔森情绪语音和歌唱音视频数据库
+
+\item Barros P. et al. The OMG-Emotion Behavior Dataset. IJCNN. 2018.\sourceurl{https://arxiv.org/abs/1803.05434}  题名译意 · OMG 情绪行为数据集
+
+\item Eyben F., Wöllmer M., Schuller B. OpenSMILE. Proceedings of ACM Multimedia. 2010. P. 1459–1462.\sourceurl{https://doi.org/10.1145/1873951.1874246}  题名译意 · OpenSMILE 声学特征提取工具
+
+\item Schuller B., Steidl S., Batliner A. The INTERSPEECH 2009 Emotion Challenge. 2009.\sourceurl{https://www.isca-archive.org/interspeech_2009/schuller09_interspeech.pdf}  题名译意 · INTERSPEECH 2009 情绪识别挑战赛
+
+\item Eyben F. et al. The Geneva Minimalistic Acoustic Parameter Set (GeMAPS) for Voice Research and Affective Computing. IEEE TAFFC. 2016. Vol. 7. P. 190–202.\sourceurl{https://doi.org/10.1109/TAFFC.2015.2457417}  题名译意 · 面向语音研究与情感计算的日内瓦最小声学参数集（GeMAPS）
+
+\end{enumerate}\endgroup
+

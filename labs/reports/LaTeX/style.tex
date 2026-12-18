@@ -1,0 +1,81 @@
+% Shared settings for the individual and collected reports.
+\usepackage{fontspec}
+\ifdefined\ChineseReport
+  \IfFontExistsTF{Microsoft YaHei}{\setmainfont{Microsoft YaHei}}{%
+    \IfFontExistsTF{Noto Serif CJK SC}{\setmainfont{Noto Serif CJK SC}}{%
+      \setmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}}
+  \XeTeXlinebreaklocale "zh"
+  \XeTeXlinebreakskip=0pt plus 1pt
+  \renewcommand{\contentsname}{目录}
+  \renewcommand{\figurename}{图}
+  \renewcommand{\tablename}{表}
+  \renewcommand{\chaptername}{实验}
+  \newcommand{\listingname}{代码清单}
+\else
+  \usepackage[russian]{babel}
+  \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+    \IfFontExistsTF{Libertinus Serif}{\setmainfont{Libertinus Serif}}{\setmainfont{CMU Serif}}}
+  \addto\captionsrussian{%
+    \renewcommand{\chaptername}{Задание}%
+    \renewcommand{\contentsname}{Содержание}%
+    \renewcommand{\figurename}{Рисунок}%
+    \renewcommand{\tablename}{Таблица}}
+  \newcommand{\listingname}{Листинг}
+\fi
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{Latin Modern Mono}}
+\usepackage[left=25mm,right=18mm,top=22mm,bottom=22mm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,array,caption,fancyvrb,xurl}
+\captionsetup[table]{position=top,justification=raggedright,singlelinecheck=false}
+\captionsetup[figure]{position=bottom}
+\usepackage[unicode,hidelinks,bookmarksdepth=2]{hyperref}
+\hypersetup{pdftitle={\ReportTitle},pdfauthor={Сюй Цзытэн},pdfsubject={Нейронные сети}}
+\captionsetup{font=small,labelsep=endash,hypcap=false,skip=5pt}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.12\baselineskip}
+\setlength{\tabcolsep}{3pt}
+\setlength{\emergencystretch}{2.5em}
+\renewcommand{\arraystretch}{1.18}
+\widowpenalty=8500
+\clubpenalty=8500
+\brokenpenalty=8500
+\raggedbottom
+\newcounter{listing}[chapter]
+\renewcommand{\thelisting}{\arabic{listing}}
+\providecommand{\theHlisting}{}
+\renewcommand{\theHlisting}{\thechapter.\arabic{listing}}
+\renewcommand{\thefigure}{\arabic{figure}}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\theHsection}{\thechapter.\arabic{section}}
+\renewcommand{\theHsubsection}{\theHsection.\arabic{subsection}}
+\setcounter{secnumdepth}{2}
+\ifdefined\SingleTask
+  \setcounter{tocdepth}{2}
+\else
+  \setcounter{tocdepth}{1}
+\fi
+\newcommand{\nonumbersection}[1]{\section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}}
+\newcommand{\appendixcase}[1]{\subsection*{#1}\phantomsection\addcontentsline{toc}{subsection}{#1}}
+\newcommand{\codecaption}[1]{\refstepcounter{listing}\noindent\textbf{\listingname~\thelisting\enspace --\enspace #1}\par\nobreak\smallskip}
+\newenvironment{exhibit}{\par\smallskip\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\smallskip}
+\newcommand{\startreport}{%
+  \pagenumbering{arabic}
+  \begin{titlepage}
+  \ifdefined\ChineseReport\input{cover-zh}\else\input{cover-ru}\fi
+  \end{titlepage}
+  \setcounter{page}{2}
+  \pdfbookmark[0]{\contentsname}{report-contents}
+  \tableofcontents
+  \clearpage
+  \ifdefined\SingleTask\setcounter{chapter}{\numexpr\SingleTask-1\relax}\fi
+}
+
+\urlstyle{same}
+\newcommand{\sourceurl}[1]{\par\nobreak\noindent\url{#1}}
+\newcommand{\taskchapter}[1]{%
+  \ifdefined\SingleTask
+    \chapter*{#1}\refstepcounter{chapter}%
+  \else
+    \chapter{#1}%
+  \fi}

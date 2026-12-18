@@ -1,0 +1,103 @@
+dataset:
+  train:
+    local:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      file_list: my_work/data/OMGEmotionChallenge/train_data_with_landmarks.txt
+    server:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      file_list: my_work/data/OMGEmotionChallenge/train_data_with_landmarks.txt
+  valid:
+    local:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      file_list: my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt
+    server:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      file_list: my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt
+seed: 1234
+net:
+  type: STPNet
+  depth: 18
+  softmax_size: 2
+  fine_tune: false
+  use_mask: true
+  pool_mode: mean_var
+parser:
+  max_num_clips: 0
+  max_num_samples: 1
+preproc:
+  audio:
+    type: mel
+    max_wave_value: 32768
+    sampling_rate: 22050
+    sfft:
+      filter_length: 1024
+      hop_length: 256
+      win_length: 1024
+    mel:
+      n_mel_channels: 80
+      mel_fmin: 0
+      mel_fmax: None
+sampler:
+  samples_is_randomize: false
+  step_size_for_samples: 1
+train_batcher:
+  batch: 8
+  queue_size: 4
+  disk_reader_process_num: 1
+valid_batcher:
+  batch: 8
+  queue_size: 4
+  disk_reader_process_num: 1
+batch_proc:
+  use_pin_memory: false
+  use_async: false
+opt:
+  type: AdamW
+  lr: 0.001
+  momentum: 0.9
+  weight_decay: 0.001
+lr_scheduler:
+  type: CosineAnnealingLR
+  gamma: 0.01
+  use_linear_decay: true
+  scale_lr:
+  - 1.0
+  - 1
+  scale_lr_fc:
+  - 1.0
+  - 1
+train:
+  cuda_device: 0
+  epochs: 30
+  steps_per_epoch: 0
+  validate_every_epochs: 1
+  snapshot_every_epochs: 0
+  early_stopping_patience: 0
+  step_print: 0
+  experiment_name: Task6_Exp5_Mask_MeanVar_MSE
+losses:
+  MSE:
+    w: 1.0
+ini_net:
+  local: ''
+  server: ''
+logging:
+  log_dir:
+    local: results/task6_audio_stpnet
+    server: results/task6_audio_stpnet
+  tb_log_dir:
+    local: results/task6_audio_stpnet/tb_logs
+    server: results/task6_audio_stpnet/tb_logs
+  snapshot_dir:
+    local: results/task6_audio_stpnet/snapshots
+    server: results/task6_audio_stpnet/snapshots
+test:
+  dataset:
+    local:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      test_file_list: my_work/data/OMGEmotionChallenge/test_data_with_landmarks.txt
+    server:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      test_file_list: my_work/data/OMGEmotionChallenge/test_data_with_landmarks.txt
+  cuda_device: 0
+  file_model: results/task6_audio_stpnet/snapshots/Task6_Exp5_Mask_MeanVar_MSE_cuda0/Task6_Exp5_Mask_MeanVar_MSE_cuda0_best.model

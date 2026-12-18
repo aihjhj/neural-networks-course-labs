@@ -1,0 +1,113 @@
+{
+  "archive_source": "https://cloud.mail.ru/public/Qu6i/vSMNyyooY",
+  "datasets": {
+    "RAVDESS": {
+      "train": {
+        "frames": 33087,
+        "clips": 1200,
+        "missing_frames": 0,
+        "clip_labels": {
+          "1": 80,
+          "2": 160,
+          "3": 160,
+          "4": 160,
+          "5": 160,
+          "6": 160,
+          "7": 160,
+          "8": 160
+        },
+        "overlap_with_earlier_splits": 0,
+        "file": "my_work\\data\\Ryerson\\train_data_with_landmarks(1).txt",
+        "missing_audio_clips": 0
+      },
+      "test": {
+        "frames": 6839,
+        "clips": 240,
+        "missing_frames": 0,
+        "clip_labels": {
+          "1": 16,
+          "2": 32,
+          "3": 32,
+          "4": 32,
+          "5": 32,
+          "6": 32,
+          "7": 32,
+          "8": 32
+        },
+        "overlap_with_earlier_splits": 0,
+        "file": "my_work\\data\\Ryerson\\test_data_with_landmarks(1).txt",
+        "missing_audio_clips": 0
+      }
+    },
+    "AFEW-VA": {
+      "train": {
+        "frames": 26530,
+        "clips": 539,
+        "missing_frames": 0,
+        "clip_labels": {},
+        "overlap_with_earlier_splits": 0,
+        "file": "my_work\\data\\AFEW-VA\\train_data_with_landmarks.txt"
+      },
+      "test": {
+        "frames": 3501,
+        "clips": 61,
+        "missing_frames": 0,
+        "clip_labels": {},
+        "overlap_with_earlier_splits": 0,
+        "file": "my_work\\data\\AFEW-VA\\test_data_with_landmarks.txt"
+      }
+    },
+    "OMG": {
+      "train": {
+        "frames": 355135,
+        "clips": 1954,
+        "missing_frames": 0,
+        "clip_labels": {
+          "0": 262,
+          "3": 503,
+          "4": 681,
+          "6": 19,
+          "5": 339,
+          "1": 96,
+          "2": 54
+        },
+        "overlap_with_earlier_splits": 0,
+        "file": "my_work\\data\\OMGEmotionChallenge\\train_data_with_landmarks.txt",
+        "official_label_audit": {
+          "course_clips": 1954,
+          "official_rows": 2442,
+          "matched_clips": 1954,
+          "max_arousal_valence_error": 0.0
+        },
+        "missing_audio_clips": 0
+      },
+      "valid": {
+        "frames": 42956,
+        "clips": 226,
+        "missing_frames": 0,
+        "clip_labels": {
+          "1": 18,
+          "4": 67,
+          "5": 33,
+          "2": 10,
+          "3": 71,
+          "0": 21,
+          "6": 6
+        },
+        "overlap_with_earlier_splits": 0,
+        "file": "my_work\\data\\OMGEmotionChallenge\\valid_data_with_landmarks.txt",
+        "official_label_audit": {
+          "course_clips": 226,
+          "official_rows": 617,
+          "matched_clips": 226,
+          "max_arousal_valence_error": 0.0
+        },
+        "missing_audio_clips": 0
+      },
+      "test": {
+        "status": "missing"
+      }
+    }
+  },
+  "official_omg_test_labels": 2229
+}

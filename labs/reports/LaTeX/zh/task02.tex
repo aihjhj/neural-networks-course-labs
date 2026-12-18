@@ -1,0 +1,582 @@
+\taskchapter{基于人脸的情绪分类}\label{task2}
+
+\noindent 68 个人脸关键点的几何与时序特征\par
+
+\nonumbersection{引言}
+
+本实验根据人脸关键点识别视频中的情绪。分类器接收关键点坐标、面部几何量和片段内的时序特征，先对单帧作出判断，再由各帧投票确定片段类别。
+
+RAVDESS 和 OMG 分别训练逻辑回归分类器，配置相同。RAVDESS 按演员划分测试集，OMG 从课程验证集中按源视频划出测试集。
+
+\section{实验目的与数据特征}
+
+\subsection{问题定义}
+
+实验旨在用 68 个人脸关键点构造特征，并在两个层级验证分类性能。帧级任务估计每一帧的情绪标签，片段级任务根据整个序列给出一个分类结果。每个数据集均计算宏平均 F1（Macro-F1）和混淆矩阵。
+
+使用全部 236 维特征时，RAVDESS 测试集的帧级和片段级 Macro-F1 分别为 0.4435 和 0.4455，OMG 自建测试集为 0.2324 和 0.2115。
+
+\subsection{样本组成与类别代码}
+
+RAVDESS [2] 使用专业演员表演的情绪语音，课程解析器剔除中性类别。训练集有 20 名演员，测试集为另外 4 名。OMG [3] 由原始视频剪出的多个片段组成，使用独立的类别编码。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{特征准备后的数据量}\label{t2-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{数据集} & \textbf{训练帧数} & \textbf{评估帧数} & \textbf{评估片段数} \\
+\midrule
+RAVDESS 测试 & 31~011 & 6~397 & 224 \\
+OMG 验证 & 95~050 & 6~084 & 125 \\
+OMG 自建测试 & 95~050 & 4~922 & 101 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{两个数据集的情绪编码}\label{t2-2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{RAVDESS} & \textbf{OMG} \\
+\midrule
+2 平静 · 3 快乐 & 0 愤怒 · 1 厌恶 \\
+4 悲伤 · 5 愤怒 & 2 恐惧 · 3 快乐 \\
+6 恐惧 · 7 厌恶 & 4 中性 · 5 悲伤 \\
+8 惊讶 & 6 惊讶 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+筛选关键点前，每个片段最多纳入 50 帧。缺少标注或坐标不完整的帧同时从特征矩阵与评估清单中剔除。筛选后为空的片段也被剔除。
+
+OMG 训练集保留原有的 1~954 个片段，来自 110 个源视频。原验证集的 226 个片段按源视频分组。程序去掉目录名末尾的下划线和数字，保留无后缀的目录名。例如，\texttt{664ea0ccc\_25} 的来源为 \texttt{664ea0ccc}。
+
+与训练集共享来源的 14 个视频共 125 个片段，保留作验证。其余 20 个视频共 101 个片段，组成自建测试集。同一片段的所有帧一同划分。三组片段互不重复，测试集与训练集、验证集均无共同源视频。划分只依据来源信息，未使用类别或预测分数。
+
+\section{研究方法}
+
+\subsection{构造特征}
+
+坐标统一变换到以鼻尖为原点的坐标系，以双眼间距确定尺度，按双眼连线确定旋转角度。帧级特征包含 136 项对齐坐标和 25 项嘴部、眼睛、眉毛及下半脸几何特征。
+
+对每个片段的紧凑几何特征沿时间求均值和标准差。对当前帧，进一步加入其相对片段均值的偏差，以及与上一帧的差分。首帧差分置零。同一片段的各帧共用该片段的标准差。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{单帧特征向量的组成}\label{t2-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.93\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.47\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{组成} & \textbf{维数} & \textbf{用途} \\
+\midrule
+对齐后的关键点 & 136 & 保留统一坐标系中的位置 \\
+局部几何特征 & 25 & 描述嘴形、眼睛张开程度和眉毛位置 \\
+相对均值的偏差 & 25 & 表示当前帧相对片段典型构型的变化 \\
+相邻帧差分 & 25 & 表示表情随时间的变化 \\
+标准差 & 25 & 表示片段内几何特征的离散程度 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+最终向量共 236 维。每个片段的统计量单独计算。使用整个片段的均值和离散程度，适用于对已录制视频的离线处理。
+
+\subsection{分类器与聚合}
+
+预处理参数在训练数据上拟合。先使用 SimpleImputer 按中位数填补缺失值，再逐列标准化。随后用逻辑回归分类，参数 C = 1，启用类别权重平衡，求解器最多迭代 2~000 次。
+
+每帧为预测类别投一票。最高票数并列时，选择并列类别中最先出现的一个。投票保证输出类别在帧预测中出现过。
+
+\subsection{评价指标}
+
+对于每个类别，精确率（precision）表示预测为该类的样本中正确的比例。召回率（recall）表示真实属于该类的样本中被识别出的比例。F1 是两者的调和平均值。Macro-F1 对各类别等权，Weighted-F1 以类别的真实样本数为权重。
+
+\[
+\mathrm{F1}_k = \frac{2\,\mathrm{Precision}_k\,\mathrm{Recall}_k}{\mathrm{Precision}_k+\mathrm{Recall}_k}
+\]
+
+\[
+\text{Macro-F1} = \frac{1}{K}\sum_{k=1}^{K}\mathrm{F1}_k,\qquad K=7.
+\]
+
+混淆矩阵的行是真实类别，列是预测类别。按每一行的类别样本数归一化后，可查看该类正确及错误预测的比例，便于比较样本数量不同的类别。
+
+
+
+\section{实现}
+
+\subsection{在 calc\_\allowbreak{}features 中构造时序特征}
+
+每个片段的 clip\_\allowbreak{}compacts 矩阵有 T 行、25 列。时序特征在片段内部计算，进入新片段时第一行差分重置为零。
+
+\begin{exhibit}
+\codecaption{calc\_\allowbreak{}features 中的片段内差分与离散程度}\label{c2-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+comp_mean = clip_compacts.mean(axis=0, keepdims=True)
+comp_std = clip_compacts.std(axis=0, keepdims=True)
+comp_diff_mean = clip_compacts - comp_mean
+comp_delta = np.zeros_like(clip_compacts)
+if len(clip_compacts) > 1:
+    comp_delta[1:] = clip_compacts[1:] - clip_compacts[:-1]
+\end{Verbatim}
+\end{exhibit}
+
+在 136 维坐标和 25 维几何量上再拼接三组各 25 维的时序量。附加回归任务沿时间求均值时，相对均值的偏差会相互抵消。差分的均值等于末帧与首帧之差除以 T。标准差仍描述片段内的变化幅度。
+
+\subsection{训练模型并计算 F1}
+
+calc\_\allowbreak{}features 构造特征并保留筛选后的帧顺序。classification 在训练数据上估计填补和标准化参数。训练行按固定种子 42 打乱。
+
+\begin{exhibit}
+\codecaption{video\_feature\_classification\_2/main.py 中的分类器训练}\label{c2-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+imputer = SimpleImputer(strategy="median")
+scaler = StandardScaler()
+train_features = scaler.fit_transform(imputer.fit_transform(train_features))
+eval_features = scaler.transform(imputer.transform(eval_features))
+permutation = np.random.RandomState(42).permutation(len(train_labels))
+model = LogisticRegression(max_iter=2000, C=1.0,
+                           class_weight="balanced", random_state=42)
+model.fit(train_features[permutation], train_labels[permutation])
+return model.predict(eval_features), {
+    "model": model, "imputer": imputer, "scaler": scaler,
+}
+\end{Verbatim}
+\end{exhibit}
+
+Accuracy.by\_frames 和 Accuracy.by\_clips 分别计算帧级与片段级 F1 和混淆矩阵。各片段的边界取决于筛选后的有效帧数。
+
+\subsection{票数相同时的类别选择}
+
+采用全部 236 维特征时，仅 RAVDESS 出现最高票数相同的情况。表 4 给出两个数据集的投票结果。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{236 维模型的投票复核}\label{t2-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.25\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.3\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估集} & \textbf{每片段帧数} & \textbf{平票数} & \textbf{正确数} & \textbf{片段数} \\
+\midrule
+RAVDESS & 23–38 & 3 & 98 & 224 \\
+OMG & 24–50 & 0 & 32 & 101 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+以 RAVDESS 第 76 个测试片段为例，代码 6（恐惧）和 4（悲伤）各获 12 票，代码 7 获 3 票。代码 6 先出现，因此该片段被判为恐惧，真实类别为悲伤。两组测试集共 325 个片段。
+
+\section{结果与讨论}
+
+\subsection{RAVDESS 评估}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级与片段级指标}\label{t2-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.95\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{数据集} & \textbf{帧级准确率} & \textbf{帧级 Macro-F1} & \textbf{片段级准确率} & \textbf{片段级 Macro-F1} \\
+\midrule
+RAVDESS & 0.4343 & 0.4435 & 0.4375 & 0.4455 \\
+OMG & 0.3267 & 0.2324 & 0.3168 & 0.2115 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task02-01.png}
+\captionof{figure}{RAVDESS 两个层级的归一化混淆矩阵。左图为帧级，右图为片段级。纵轴为真实类别代码，横轴为预测类别代码。颜色表示按行归一化后的比例。}\label{f2-1}
+\end{exhibit}
+
+RAVDESS 测试集中，七个类别各有 32 个片段。按片段级 F1 衡量，分类器最擅长识别快乐（0.6129）。悲伤的 F1 为 0.3448。厌恶和愤怒各有 10 个片段被预测为惊讶。
+
+RAVDESS 测试集的片段级 Macro-F1 比帧级高 0.0020。图 1、图 2 按真实类别展示 236 维模型的预测比例，对应的频数见附录 A.3 和 A.6。
+
+\subsection{OMG 自建测试集评估}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task02-02.png}
+\captionof{figure}{OMG 自建测试集的归一化混淆矩阵。左图为帧级，右图为片段级。纵轴为真实类别代码，横轴为预测类别代码。颜色表示按行归一化后的比例。}\label{f2-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{OMG 各类别的片段级表现}\label{t2-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.52\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{代码} & \textbf{类别} & \textbf{片段数} & \textbf{F1} \\
+\midrule
+0 & 愤怒 & 6 & 0.2500 \\
+1 & 厌恶 & 7 & 0.0000 \\
+2 & 恐惧 & 5 & 0.0000 \\
+3 & 快乐 & 28 & 0.5098 \\
+4 & 中性 & 32 & 0.4348 \\
+5 & 悲伤 & 21 & 0.2857 \\
+6 & 惊讶 & 2 & 0.0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+236 维模型正确识别 32 个片段，Weighted-F1 为 0.3533。32 个中性片段中有 9 个被误判为愤怒。厌恶、恐惧、惊讶均无正确预测，5 个恐惧片段全部被判为悲伤。惊讶只有 2 个片段，该类分数易受单个样本影响。
+
+\subsection{以 OMG 的快乐类别为例计算 F1}
+
+28 个快乐片段中有 13 个识别正确。模型共预测了 23 个快乐片段。精确率为 13/23，召回率为 13/28，F1 = 26/(23 + 28) = 0.5098。计算 Macro-F1 时，每个类别的权重均为七分之一。
+
+\subsection{特征集比较}
+
+比较三个逐层扩展的特征集。第一组含 136 项对齐坐标，第二组再加 25 项静态几何特征，第三组再加 75 项时序特征，对应表 5 和表 6 的分类器。
+
+各组采用相同的划分、图像帧、逻辑回归、预处理及片段投票方法。缺失值填补、尺度变换及模型参数均在训练集上估计。使用 Macro-F1 比较结果。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{按 Macro-F1 比较特征集}\label{t2-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=2.05\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.55\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{数据集} & \textbf{特征} & \textbf{维数} & \textbf{帧级} & \textbf{片段级} \\
+\midrule
+RAVDESS & 坐标 & 136 & 0.3245 & 0.3643 \\
+RAVDESS & 坐标和几何特征 & 161 & 0.3251 & 0.3502 \\
+RAVDESS & 坐标、几何和时序特征 & 236 & 0.4435 & 0.4455 \\
+OMG & 坐标 & 136 & 0.1877 & 0.2154 \\
+OMG & 坐标和几何特征 & 161 & 0.1778 & 0.1957 \\
+OMG & 坐标、几何和时序特征 & 236 & 0.2324 & 0.2115 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+在 OMG 的 125 个验证片段上，136、161、236 维模型的片段级 Macro-F1 依次为 0.2011、0.1788 和 0.2146。236 维方案在验证集上排名第一。保留该方案作为主模型，三种预设方案均报告测试结果。
+
+在 OMG 测试集上，236 维模型的帧级 Macro-F1 最高，片段准确率也最高（32/101）。136 维模型只判对 29 个片段，但厌恶类 F1 为 0.2353，而 236 维模型为零。七类等权平均后，136 维模型的片段级 Macro-F1 高出 0.0039。
+
+\clearpage
+\subsection{同一批片段上的配对比较}
+
+在每个数据集内，对比 161 维方案与加入时序特征的 236 维方案。两套预测使用相同片段和帧级投票规则。逐个比对同一片段的预测，可以看到总体正确率变化背后有哪些结果被改正、哪些原本正确的结果变错。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{增加时序特征前后的配对结果}\label{t2-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估集} & \textbf{仅 161 维正确} & \textbf{仅 236 维正确} & \textbf{均正确} & \textbf{均错误} \\
+\midrule
+RAVDESS 测试集 & 22 & 37 & 61 & 104 \\
+OMG 自建测试集 & 5 & 10 & 22 & 64 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+加入时序特征后，RAVDESS 的正确片段数从 83 增至 98。OMG 有 10 个片段由错变对，另有 5 个由对变错，正确数从 27 增至 32。
+
+从 161 维到 236 维，RAVDESS 愤怒类 F1 从 0.1053 升至 0.5455，悲伤类从 0.4179 降至 0.3448。OMG 愤怒类从 0.1250 升至 0.2500，厌恶类从 0.1429 降至零。
+
+附录 A 列出六种组合下帧级与片段级混淆矩阵的频数和比例，以及各类 F1、Accuracy、Macro-F1 和 Weighted-F1。
+
+\subsection{附加任务 · 效价与唤醒度回归}
+
+对有效帧的 236 维特征取均值，每个片段得到一个向量。回归目标是片段标注中效价（valence）和唤醒度（arousal）的平均值。使用 OMG 的 1~954 个片段训练，在 125 个片段上验证，在 101 个片段上测试。
+
+使用线性岭回归同时预测两个目标。五折交叉验证中，分别在每折的训练部分拟合中位数填补和分位数变换。分位数变换限制异常几何值的影响。各折按原始视频分组。按均方误差选择 $\alpha$ = 1~000。
+
+Accuracy\_\allowbreak{}regression 计算两个目标的 MAE、RMSE 和 CCC。对照基线为预测训练集中该目标的均值。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{OMG 自建测试集的回归结果（101 个片段）}\label{t2-9}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.8\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.65\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{目标} & \textbf{MAE} & \textbf{RMSE} & \textbf{CCC} & \textbf{均值预测的 RMSE} \\
+\midrule
+valence & 0.2397 & 0.3089 & 0.0763 & 0.2699 \\
+arousal & 0.1814 & 0.2147 & 0.1251 & 0.2202 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+在验证集上，效价和唤醒度 RMSE 分别为 0.4239、0.2260。测试集上，唤醒度 RMSE 从均值基线的 0.2202 降至 0.2147，效价 RMSE 从 0.2699 升至 0.3089。两个目标的 CCC 都较低。
+
+\clearpage
+\section{结论}
+
+在 RAVDESS 测试集上，236 维特征的片段级 Macro-F1 最高，为 0.4455。在 OMG 自建测试集上，136 维模型的片段级 Macro-F1 最高，为 0.2154，236 维模型为 0.2115。
+
+与 161 维模型相比，加入时序特征让两个数据集的正确片段数均有增加。在 OMG 上，少数类别的识别仍是主要问题。测试集仅覆盖 20 个源视频，模型之间的小幅差异需要更多数据验证。
+
+回归任务中，效价和唤醒度的 CCC 分别为 0.0763 和 0.1251。仅唤醒度的 RMSE 低于训练均值基线。
+
+本实验的 OMG 测试集由课程验证集划出。这 101 个片段在先前的验证分析中已经评估过。结果反映模型对未参与训练的源视频的表现，不能视为 OMG 官方盲测成绩。
+
+\nonumbersection{参考文献}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item 《神经网络》课程实践任务，主题为《音视频情绪识别》，实验 2 指导书。
+
+\item Livingstone S. R., Russo F. A. The Ryerson Audio-Visual Database of Emotional Speech and Song. PLOS ONE. 2018. Vol. 13, e0196391.\sourceurl{https://doi.org/10.1371/journal.pone.0196391}  题名译意 · 瑞尔森情绪语音和歌唱音视频数据库
+
+\item Barros P. et al. The OMG-Emotion Behavior Dataset. IJCNN. 2018.\sourceurl{https://arxiv.org/abs/1803.05434}  题名译意 · OMG 情绪行为数据集
+
+\end{enumerate}\endgroup
+
+\clearpage
+
+\nonumbersection{附录 A 六组分类实验明细}
+
+\appendixcase{A.1 RAVDESS 演员隔离测试集，136 维}
+
+本组采用对齐坐标。帧级与片段级预测来自同一个逻辑回归分类器。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级与片段级总体指标}\label{t2-10}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估单位} & \textbf{样本数} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+帧 & 6397 & 0.3244 & 0.3245 & 0.3254 \\
+片段 & 224 & 0.3705 & 0.3643 & 0.3643 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-ryerson-136-confusion.png}
+\captionof{figure}{帧级（左）与片段级（右）混淆矩阵。行表示真实类别，列表示预测类别。格内为数量和行百分比。}\label{f2-3}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{各类样本数与 F1}\label{t2-11}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{代码} & \textbf{类别} & \textbf{帧数} & \textbf{帧级 F1} & \textbf{片段数} & \textbf{片段级 F1} \\
+\midrule
+2 & 平静 & 947 & 0.3540 & 32 & 0.3768 \\
+3 & 快乐 & 867 & 0.4887 & 32 & 0.5915 \\
+4 & 悲伤 & 966 & 0.3210 & 32 & 0.3333 \\
+5 & 愤怒 & 939 & 0.2994 & 32 & 0.2667 \\
+6 & 恐惧 & 884 & 0.2473 & 32 & 0.2941 \\
+7 & 厌恶 & 950 & 0.3683 & 32 & 0.4308 \\
+8 & 惊讶 & 844 & 0.1931 & 32 & 0.2571 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{A.2 RAVDESS 演员隔离测试集，161 维}
+
+本组采用对齐坐标和几何特征。帧级与片段级预测来自同一个逻辑回归分类器。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级与片段级总体指标}\label{t2-12}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估单位} & \textbf{样本数} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+帧 & 6397 & 0.3286 & 0.3251 & 0.3260 \\
+片段 & 224 & 0.3705 & 0.3502 & 0.3502 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-ryerson-161-confusion.png}
+\captionof{figure}{帧级（左）与片段级（右）混淆矩阵。行表示真实类别，列表示预测类别。格内为数量和行百分比。}\label{f2-4}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{各类样本数与 F1}\label{t2-13}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{代码} & \textbf{类别} & \textbf{帧数} & \textbf{帧级 F1} & \textbf{片段数} & \textbf{片段级 F1} \\
+\midrule
+2 & 平静 & 947 & 0.3628 & 32 & 0.4211 \\
+3 & 快乐 & 867 & 0.4731 & 32 & 0.5455 \\
+4 & 悲伤 & 966 & 0.3384 & 32 & 0.4179 \\
+5 & 愤怒 & 939 & 0.2678 & 32 & 0.1053 \\
+6 & 恐惧 & 884 & 0.2729 & 32 & 0.3333 \\
+7 & 厌恶 & 950 & 0.3628 & 32 & 0.3929 \\
+8 & 惊讶 & 844 & 0.1982 & 32 & 0.2353 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{A.3 RAVDESS 演员隔离测试集，236 维}
+
+本组采用对齐坐标、几何特征和时序特征。帧级与片段级预测来自同一个逻辑回归分类器。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级与片段级总体指标}\label{t2-14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估单位} & \textbf{样本数} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+帧 & 6397 & 0.4343 & 0.4435 & 0.4433 \\
+片段 & 224 & 0.4375 & 0.4455 & 0.4455 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-ryerson-236-confusion.png}
+\captionof{figure}{帧级（左）与片段级（右）混淆矩阵。行表示真实类别，列表示预测类别。格内为数量和行百分比。}\label{f2-5}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{各类样本数与 F1}\label{t2-15}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{代码} & \textbf{类别} & \textbf{帧数} & \textbf{帧级 F1} & \textbf{片段数} & \textbf{片段级 F1} \\
+\midrule
+2 & 平静 & 947 & 0.4800 & 32 & 0.4478 \\
+3 & 快乐 & 867 & 0.6090 & 32 & 0.6129 \\
+4 & 悲伤 & 966 & 0.3713 & 32 & 0.3448 \\
+5 & 愤怒 & 939 & 0.5244 & 32 & 0.5455 \\
+6 & 恐惧 & 884 & 0.3650 & 32 & 0.3810 \\
+7 & 厌恶 & 950 & 0.4002 & 32 & 0.4127 \\
+8 & 惊讶 & 844 & 0.3547 & 32 & 0.3736 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{A.4 OMG 自建测试集，136 维}
+
+本组采用对齐坐标。帧级与片段级预测来自同一个逻辑回归分类器。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级与片段级总体指标}\label{t2-16}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估单位} & \textbf{样本数} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+帧 & 4922 & 0.2312 & 0.1877 & 0.2712 \\
+片段 & 101 & 0.2871 & 0.2154 & 0.3396 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-omg-136-confusion.png}
+\captionof{figure}{帧级（左）与片段级（右）混淆矩阵。行表示真实类别，列表示预测类别。格内为数量和行百分比。}\label{f2-6}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{各类样本数与 F1}\label{t2-17}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{代码} & \textbf{类别} & \textbf{帧数} & \textbf{帧级 F1} & \textbf{片段数} & \textbf{片段级 F1} \\
+\midrule
+0 & 愤怒 & 300 & 0.1970 & 6 & 0.1818 \\
+1 & 厌恶 & 350 & 0.1481 & 7 & 0.2353 \\
+2 & 恐惧 & 250 & 0.0987 & 5 & 0.0000 \\
+3 & 快乐 & 1386 & 0.3542 & 28 & 0.5116 \\
+4 & 中性 & 1541 & 0.3507 & 32 & 0.4615 \\
+5 & 悲伤 & 1014 & 0.1655 & 21 & 0.1176 \\
+6 & 惊讶 & 81 & 0.0000 & 2 & 0.0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{A.5 OMG 自建测试集，161 维}
+
+本组采用对齐坐标和几何特征。帧级与片段级预测来自同一个逻辑回归分类器。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级与片段级总体指标}\label{t2-18}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估单位} & \textbf{样本数} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+帧 & 4922 & 0.2267 & 0.1778 & 0.2702 \\
+片段 & 101 & 0.2673 & 0.1957 & 0.3255 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-omg-161-confusion.png}
+\captionof{figure}{帧级（左）与片段级（右）混淆矩阵。行表示真实类别，列表示预测类别。格内为数量和行百分比。}\label{f2-7}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{各类样本数与 F1}\label{t2-19}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{代码} & \textbf{类别} & \textbf{帧数} & \textbf{帧级 F1} & \textbf{片段数} & \textbf{片段级 F1} \\
+\midrule
+0 & 愤怒 & 300 & 0.1584 & 6 & 0.1250 \\
+1 & 厌恶 & 350 & 0.1430 & 7 & 0.1429 \\
+2 & 恐惧 & 250 & 0.0468 & 5 & 0.0000 \\
+3 & 快乐 & 1386 & 0.3650 & 28 & 0.5116 \\
+4 & 中性 & 1541 & 0.3424 & 32 & 0.4000 \\
+5 & 悲伤 & 1014 & 0.1839 & 21 & 0.1905 \\
+6 & 惊讶 & 81 & 0.0054 & 2 & 0.0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{A.6 OMG 自建测试集，236 维}
+
+本组采用对齐坐标、几何特征和时序特征。帧级与片段级预测来自同一个逻辑回归分类器。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级与片段级总体指标}\label{t2-20}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{评估单位} & \textbf{样本数} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+帧 & 4922 & 0.3267 & 0.2324 & 0.3608 \\
+片段 & 101 & 0.3168 & 0.2115 & 0.3533 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-omg-236-confusion.png}
+\captionof{figure}{帧级（左）与片段级（右）混淆矩阵。行表示真实类别，列表示预测类别。格内为数量和行百分比。}\label{f2-8}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{各类样本数与 F1}\label{t2-21}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{代码} & \textbf{类别} & \textbf{帧数} & \textbf{帧级 F1} & \textbf{片段数} & \textbf{片段级 F1} \\
+\midrule
+0 & 愤怒 & 300 & 0.2896 & 6 & 0.2500 \\
+1 & 厌恶 & 350 & 0.1110 & 7 & 0.0000 \\
+2 & 恐惧 & 250 & 0.0093 & 5 & 0.0000 \\
+3 & 快乐 & 1386 & 0.5119 & 28 & 0.5098 \\
+4 & 中性 & 1541 & 0.4238 & 32 & 0.4348 \\
+5 & 悲伤 & 1014 & 0.2815 & 21 & 0.2857 \\
+6 & 惊讶 & 81 & 0.0000 & 2 & 0.0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}

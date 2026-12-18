@@ -1,0 +1,4 @@
+当前必做范围
+
+实验 5 先运行第 2 组（五帧，采样步长 1），再运行第 3 组（五帧，采样步长 3）。两组都使用 3D CNN 和相同的损失，每组 30 个完整 epoch。
+实时状态和验收结果见 results/required/result_audit.txt、results/required/independent_verification.json。

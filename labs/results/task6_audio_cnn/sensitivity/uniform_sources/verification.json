@@ -1,0 +1,23 @@
+{
+  "mean_var_1234": {
+    "params": 2722,
+    "epoch": 11,
+    "max_prediction_difference": 8.940696716308594e-08,
+    "train": 1954,
+    "validation": 226
+  },
+  "mean_var_2025": {
+    "params": 2722,
+    "epoch": 5,
+    "max_prediction_difference": 7.450580596923828e-08,
+    "train": 1954,
+    "validation": 226
+  },
+  "mean_var_3407": {
+    "params": 2722,
+    "epoch": 9,
+    "max_prediction_difference": 8.940696716308594e-08,
+    "train": 1954,
+    "validation": 226
+  }
+}

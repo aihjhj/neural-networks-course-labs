@@ -1,0 +1,28 @@
+{
+  "evaluation_split": "validation",
+  "model_path": "results/task6_audio_stpnet/snapshots/Task6_Exp5_Mask_MeanVar_MSE_cuda0/Task6_Exp5_Mask_MeanVar_MSE_cuda0_best.model",
+  "num_clips": 226,
+  "test_file_list": "my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt",
+  "padding_policy": "per_clip",
+  "val_acc_valence": 27.876106194690266,
+  "val_mae_valence": 0.2623927593231201,
+  "val_rmse_valence": 0.3444386124610901,
+  "val_ccc_valence": 0.13761453954509573,
+  "val_acc_arousal": 38.05309734513274,
+  "val_mae_arousal": 0.1769769787788391,
+  "val_rmse_arousal": 0.21769022941589355,
+  "val_ccc_arousal": 0.1740796803429501,
+  "batch_sizes": [
+    1,
+    8
+  ],
+  "max_abs_prediction_difference": 1.4999999997655777e-07,
+  "clip_mse": 0.08301350119631686,
+  "mean_ccc": 0.15584710910293775,
+  "unseen_source": {
+    "clips": 101,
+    "ccc_valence": 0.27893161132245525,
+    "ccc_arousal": 0.355568435375041,
+    "mean_ccc": 0.31725002334874813
+  }
+}

@@ -1,0 +1,2 @@
+﻿experiment,desc,use_mask,pool_mode,evaluation_split,best_epoch,epochs_completed,evaluated_clips,best_val_loss,val_acc_valence,val_acc_arousal,mae_valence,mae_arousal,rmse_valence,rmse_arousal,ccc_valence,ccc_arousal,ccc_mean,model_path,train_time_min
+Task6_Exp5_Mask_MeanVar_MSE,Mask + Mean&Variance + MSE,True,mean_var,validation,24,30,226,0.08271,28.319,38.053,0.2611,0.1774,0.3432,0.2182,0.1408,0.1708,0.1558,results/task6_audio_stpnet/snapshots/Task6_Exp5_Mask_MeanVar_MSE_cuda0/Task6_Exp5_Mask_MeanVar_MSE_cuda0_best.model,4.74

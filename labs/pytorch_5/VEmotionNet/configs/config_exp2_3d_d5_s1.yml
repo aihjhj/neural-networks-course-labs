@@ -1,0 +1,255 @@
+# 实验五 SimpleCNN3D 源配置。
+# 每窗取五帧，取帧步长设为 1。
+# 数据位置和划分。
+# 主机参数选择 local 或 server 下的清单与媒体目录。
+dataset:
+  # 训练集，只由这套清单提供训练输入和标签。
+  train:
+    # 默认本机配置，由 `--host local` 选择。
+    local:
+      # 媒体及片段路径的基准目录，相对路径以项目根目录解释。
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      # 逐帧标注清单，包含片段路径、情绪标签和可用的关键点。
+      file_list: my_work/data/OMGEmotionChallenge/train_data_with_landmarks.txt
+    # 服务器配置，由 `--host server` 选择。
+    server:
+      # 媒体及片段路径的基准目录，相对路径以项目根目录解释。
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      # 逐帧标注清单，包含片段路径、情绪标签和可用的关键点。
+      file_list: my_work/data/OMGEmotionChallenge/train_data_with_landmarks.txt
+  # 课程验证划分。
+  # 训练评估和默认推理从这里取得数据。
+  valid:
+    # 默认本机配置，由 `--host local` 选择。
+    local:
+      # 媒体及片段路径的基准目录，相对路径以项目根目录解释。
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      # 逐帧标注清单，包含片段路径、情绪标签和可用的关键点。
+      file_list: my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt
+    # 服务器配置，由 `--host server` 选择。
+    server:
+      # 媒体及片段路径的基准目录，相对路径以项目根目录解释。
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      # 逐帧标注清单，包含片段路径、情绪标签和可用的关键点。
+      file_list: my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt
+# 随机初始化、打乱和增强的起始种子。
+seed: 1234
+# 网络、权重来源与输出维度。
+net:
+  # 由实验入口构建的模型类型。
+  type: SimpleCNN3D
+  # 网络构造接口中的名义深度。
+  # 输入帧数另由 preproc.data_frame.depth 指定。
+  depth: 18
+  # 历史字段名。
+  # 这里的 2 表示效价、唤醒度两个回归值。
+  softmax_size: 2
+  # 是否用预训练权重初始化，实验四对应 ImageNet。
+  pretrained: false
+  # 是否从 ini_net 给定的实验权重初始化当前模型。
+  fine_tune: false
+# 解析标注时的片段与帧数限制。
+parser:
+  # 每个划分最多读取的片段数。
+  # 0 表示不设上限。
+  max_num_clips: 0
+  # 片段内的最大取帧数。
+  # 0 保留全部，1 常用于通过首帧标注定位整段音频。
+  max_num_samples: 0
+# 模型输入预处理，控制图像尺寸、颜色归一化或频谱形式。
+preproc:
+  # 每帧分辨率和时间窗口的帧数。
+  data_frame:
+    # 调整后的帧宽度，单位是像素。
+    width: 128
+    # 调整后的帧高度，单位是像素。
+    height: 128
+    # 每个窗口输入几帧。
+    # 1 对应 ResNet18 单帧，5 对应三维卷积。
+    depth: 5
+  # 真值使用彩色图像，关闭时输出单通道灰度图。
+  is_color: true
+  # 要从像素值中减去的均值。
+  # 列表按通道顺序给出。
+  mean: 127.5
+  # 减去均值后再乘的缩放系数，可按通道设定。
+  scale: 0.007843
+  # 模型最终接收的方形图像边长，单位是像素。
+  crop_size: 128
+  # 训练图像增强开关。
+  # 评估处理器固定方向和尺寸。
+  aug:
+    # 裁剪前做反射填充的边界宽度。
+    # 0 表示不填充。
+    pad: 0
+    # 网络输入颜色通道次序。
+    # 在 RGB 下会转换 OpenCV 默认的 BGR。
+    color: RGB
+    # 启用随机局部遮挡，遮挡区用均值色填充。
+    use_cutout: false
+    # 训练时可按 0.5 概率左右镜像。
+    # 实验四用该项做唯一的增强对照。
+    use_mirroring: true
+    # 支持随机裁剪的处理器可随机选择起点。
+    # 实验四的单帧处理器用确定性裁剪。
+    use_random_crop: false
+    # 是否明确启用中心裁剪。
+    # 输入尺寸与目标不同时也可能做确定性的尺寸调整。
+    use_center_crop: false
+    # 启用少量训练图像灰度化，同时保留网络所需的通道数。
+    use_random_gray: false
+# 选择片段与窗口的规则，决定一个输入里包含哪些帧。
+sampler:
+  # 开启时在片段内随机选帧，关闭时按既定顺序和步长取样。
+  # 音频入口单独设置训练采样。
+  samples_is_randomize: false
+  # 同一窗口内相邻取帧的间隔。
+  # 深度为 1 时不会跨帧。
+  step_size_for_samples: 1
+  # 每次访问同一片段时建立的窗口数。
+  # 固定验证会均匀布置各窗口起点。
+  windows_per_clip: 8
+# 训练批大小、预取队列和后台读取进程数量。
+train_batcher:
+  # 每批的采样单元数。
+  # 单帧训练以帧计，视频窗口训练和音频以片段计。
+  batch: 2
+  # 同时挂起的预取批容量。
+  queue_size: 4
+  # 后台读取与处理媒体的进程数。
+  disk_reader_process_num: 1
+# 验证批大小及预取设置。
+# 改变音频推理批大小可复核批间一致性。
+valid_batcher:
+  # 每批的采样单元数。
+  # 单帧训练以帧计，视频窗口训练和音频以片段计。
+  batch: 2
+  # 同时挂起的预取批容量。
+  queue_size: 4
+  # 后台读取与处理媒体的进程数。
+  disk_reader_process_num: 1
+# 批次张量的内存及 GPU 传输选项。
+batch_proc:
+  # 用 GPU 时可锁定 CPU 内存页，配合异步复制。
+  use_pin_memory: false
+  # 用 GPU 时允许非阻塞移动批张量。
+  use_async: false
+# 优化器类型与参数。
+opt:
+  # 参数更新算法，正式视觉使用 Adam，音频使用 AdamW。
+  type: Adam
+  # 初始学习率，控制每步参数更新的尺度。
+  lr: 0.001
+  # 使用 SGD 时读取的动量参数。
+  # 保留该值以支持不同优化器配置。
+  momentum: 0.9
+  # 传给优化器的权重衰减系数。
+  weight_decay: 0.0001
+# 控制训练中学习率如何随轮次或损失变化。
+lr_scheduler:
+  # 调度器类型。
+  # 视觉正式配置使用多步下降，音频使用余弦退火。
+  type: MultiStepLR
+  # MultiStepLR 触发学习率乘 gamma 的轮次。
+  milestones:
+  - 16
+  - 24
+  # 多步或指数调度的倍率，余弦退火时用来从初始 lr 计算最低学习率。
+  gamma: 0.2
+  # 历史配置保留字段。
+  # 当前入口通过调度器 type 选择实际策略。
+  use_linear_decay: true
+  # 自定义 SGDR 的整体学习率初始倍率与缩放步数。
+  scale_lr:
+  - 1.0
+  - 1
+  # 自定义 SGDR 的全连接层附加倍率与缩放步数。
+  scale_lr_fc:
+  - 1.0
+  - 1
+# 训练运行设置。
+# 正式实验按完整轮次执行并保留验证记录。
+train:
+  # 目标 CUDA 设备编号。
+  # -1 选择 CPU，CUDA 不可用时也回落到 CPU。
+  cuda_device: 0
+  # 计划训练轮数。
+  # 调试入口可覆盖此值。
+  epochs: 30
+  # 一轮的批次数。
+  # 0 根据实际样本数与批大小计算，包含最后未满批。
+  steps_per_epoch: 0
+  # 每隔多少轮评价一次验证集。
+  # 正值启用轮次验证。
+  validate_every_epochs: 1
+  # 额外保存周期权重的轮次间隔。
+  # 0 不保存周期权重，最佳权重仍按验证指标保存。
+  snapshot_every_epochs: 0
+  # 连续多少轮没有改善就提前结束。
+  # 0 关闭提前停止。
+  early_stopping_patience: 0
+  # 训练中记录批级日志的间隔。
+  # 0 只保留轮次级主要记录。
+  step_print: 0
+  # 运行名称前缀，用于组成日志名和快照目录。
+  experiment_name: Task5_Exp2_3D_d5_s1
+# 优化目标及各项权重。
+# 可由设置组合多个目标。
+losses:
+  # 均方误差，用于压低每个连续值的预测误差。
+  MSE:
+    # 此损失项在总损失中的乘法权重。
+    w: 1.0
+  # 一致性相关损失，为 `1 - 平均 CCC`，同时考虑相关性、尺度差与偏移。
+  CCC:
+    # 此损失项在总损失中的乘法权重。
+    w: 0.5
+# 可选的初始实验权重文件，空字符串表示未指定。
+ini_net:
+  # 默认本机配置，由 `--host local` 选择。
+  local: ''
+  # 服务器配置，由 `--host server` 选择。
+  server: ''
+# 运行日志、TensorBoard 和模型快照的输出位置。
+logging:
+  # 普通运行日志和配置副本所在的目录。
+  log_dir:
+    # 默认本机配置，由 `--host local` 选择。
+    local: results/task5_cnn_3d
+    # 服务器配置，由 `--host server` 选择。
+    server: results/task5_cnn_3d
+  # TensorBoard 标量记录目录。
+  tb_log_dir:
+    # 默认本机配置，由 `--host local` 选择。
+    local: results/task5_cnn_3d/tb_logs
+    # 服务器配置，由 `--host server` 选择。
+    server: results/task5_cnn_3d/tb_logs
+  # 最佳权重及训练历史输出目录。
+  snapshot_dir:
+    # 默认本机配置，由 `--host local` 选择。
+    local: results/task5_cnn_3d/snapshots
+    # 服务器配置，由 `--host server` 选择。
+    server: results/task5_cnn_3d/snapshots
+# 推理所用的模型、设备和独立测试路径。
+# 默认划分由命令行决定。
+test:
+  # 独立测试的媒体位置与清单。
+  # 运行 test 模式且显式请求 test 划分时使用。
+  dataset:
+    # 默认本机配置，由 `--host local` 选择。
+    local:
+      # 媒体及片段路径的基准目录，相对路径以项目根目录解释。
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      # 独立测试清单，默认的 validation 推理不使用此字段。
+      test_file_list: my_work/data/OMGEmotionChallenge/test_data_with_landmarks.txt
+    # 服务器配置，由 `--host server` 选择。
+    server:
+      # 媒体及片段路径的基准目录，相对路径以项目根目录解释。
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      # 独立测试清单，默认的 validation 推理不使用此字段。
+      test_file_list: my_work/data/OMGEmotionChallenge/test_data_with_landmarks.txt
+  # 目标 CUDA 设备编号。
+  # -1 选择 CPU，CUDA 不可用时也回落到 CPU。
+  cuda_device: 0
+  # 默认评估权重，可通过命令行 --model 覆盖。
+  file_model: results/task5_cnn_3d/snapshots/Task5_Exp2_3D_d5_s1_cuda0/Task5_Exp2_3D_d5_s1_cuda0_best.model

@@ -1,0 +1,11 @@
+2026-11-25 19:46:14,539:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 24.336%
+   MAE=0.2747, RMSE=0.3565, CCC=0.0660
+   over-threshold error: mean=0.246, std=0.216
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 31.416%
+   MAE=0.2133, RMSE=0.2622, CCC=0.1035
+   over-threshold error: mean=0.188, std=0.125
+---------
+

@@ -1,0 +1,162 @@
+\taskchapter{用于频谱图的卷积神经网络}\label{task6}
+\section{实验任务与数据}
+根据一段语音预测两个连续值。效价（V）表示情绪的正负倾向，唤醒度（A）表示情绪的激活程度。指导书第 6 项任务 [1] 要求对不同长度的语音频谱建立卷积回归模型，沿时间轴计算均值和方差并将其拼接，得到长度固定的向量。
+
+\subsection{OMG-Emotion 数据划分}
+课程的 \texttt{AVDBParser} 按片段汇总逐帧标注，对连续值取平均。OMG 原始清单的两列依次为唤醒度、效价，模型统一采用 $(V,A)$ 顺序。每段使用完整的 WAV 录音。模型只使用音频，不读取图像和人脸关键点。
+
+\begin{exhibit}
+\captionof{table}{课程划分中的录音片段与来源视频}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+划分 & 片段数 & 来源视频数\\\midrule
+训练集 & 1\,954 & 110\\
+验证集 & 226 & 34\\
+\quad 其中来自训练集已有视频 & 125 & 14\\
+\quad 其中来自新视频 & 101 & 20\\\bottomrule
+\end{tabularx}
+\end{exhibit}
+两部分的片段标识互不重复。验证集参与了配置和轮次选择。课程数据中没有可供本次独立评估的 OMG 测试录音。
+
+\subsection{如何检查过拟合}
+原 STPNet 日志显示，从第 24 轮到第 30 轮，训练误差从 0.06778 降至 0.06210，验证误差却从 0.08271 升至 0.08621。原实验以验证平均 CCC 最高为标准，保存了第 24 轮权重。
+
+训练过程中存在随机增强，同一轮中不同批次的模型权重也在变化。为了公平比较，固定模型权重，在 \texttt{eval()} 模式下分别复评训练集和验证集。MSE 在原始标注尺度上计算，对全部片段和两个输出取平均。误差差距定义为
+\[
+G=\mathrm{MSE}_{\mathrm{val}}-\mathrm{MSE}_{\mathrm{train}}.
+\]
+
+\clearpage
+\section{从语音到两个回归值}
+\subsection{频谱和输入特征}
+将 16 kHz 单声道信号按 640 个采样点的 Hann 窗分帧，步长为 320 点，分别对应 40 和 20 毫秒。用 1\,024 点快速傅里叶变换计算功率谱，在 50 至 7\,600 Hz 范围内提取 40 个梅尔频带。逐帧取频带最大值，再以这些最大值的第 95 百分位为录音参考电平，设相对电平下限为 $-75$ dB。
+
+各特征的标准化参数只从训练集估计。将标准化结果截断到 $[-4,4]$，相邻五个梅尔频带求平均，得到八组频带。每组减去本段录音的时间均值，再从每帧的八组数值中减去该帧的组间均值，减少固定音色和整体增益的影响。
+
+在这八个通道之外，另加入相对能量、1 kHz 以上与以下的能量比、归一化自相关峰值、浊音标记和对数音高估计。自相关来自功率谱的逆傅里叶变换，非浊音帧在标准化前将音高设为零。另外三个通道为对数长度、相邻帧频带变化绝对值的均值、相邻帧能量变化的绝对值。最后两项乘以二。
+
+\subsection{时间卷积网络}
+\begin{exhibit}
+\captionof{table}{一段长度为 $T$ 帧的录音在各层的形状}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+运算 & 输出\\\midrule
+处理后的频谱输入 & $T\times16$\\
+一维卷积、LayerNorm、GELU、掩码 & $\lceil T/2\rceil\times16$\\
+一维卷积、LayerNorm、GELU、掩码 & $\lceil T/4\rceil\times16$\\
+沿时间轴计算均值与方差 & $16+16=32$\\
+Dropout 与线性回归 & $2$\\\bottomrule
+\end{tabularx}
+\end{exhibit}
+两层卷积的核长度均为 5，步长均为 2，两侧各填充 2 个位置。单个轻量模型有 2\,722 个可训练参数，原 STPNet 有 454\,498 个。每个时间位置分别沿通道执行归一化。
+
+\clearpage
+\section{统计池化}
+\subsection{按有效长度计算}
+同一批次内的短录音在右侧补齐。补齐前已记录每段长度，因此录音内部的真实零帧仍然有效。每个卷积块之后，有效长度变为 $\lceil L/2\rceil$，将超出此边界的输出清零。对于通道 $c$ 和二值掩码 $m_t$，有
+\[
+N=\sum_t m_t,\qquad
+\mu_c=\frac{\sum_t m_t x_{tc}}{N},\qquad
+v_c=\frac{\sum_t m_t (x_{tc}-\mu_c)^2}{N}.
+\]
+使用以 $N$ 为分母的总体方差。最终向量
+$h=[\mu_1,\ldots,\mu_{16},v_1,\ldots,v_{16}]$ 同时保存激活的平均水平和波动幅度。文献 [2] 中的相关方法采用加权标准差。本实验按照指导书要求使用方差。
+
+\begin{exhibit}
+\codecaption{\texttt{network.py} 中的 \texttt{StatisticalPooling.forward}}
+\begin{Verbatim}[fontsize=\small,frame=single,framesep=5pt]
+def forward(self, x, mask):
+    count = mask.sum(1).clamp_min(1)
+    mean = (x * mask).sum(1) / count
+    if self.mode == 'mean':
+        return mean
+    var = ((x - mean[:, None]).square() * mask).sum(1) / count
+    return torch.cat([mean, var], dim=1)
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{数值核验}
+设两个通道为 $(1,3,42)$ 和 $(2,2,17)$，掩码为 $(1,1,0)$。两个均值均为 2，方差分别为 1 和 0。输出为 $(2,2,1,0)$，最后一个位置的梯度为零。\texttt{mean} 模式只用于对照实验。
+
+对长度为 1、15、16、17 的输入，分别检查单条推理和合批推理的结果。重新加载全部六组保存权重，在 226 条录音上用批大小 1 和 8 复算预测，与原评估结果的最大绝对差不超过 $1.2\cdot10^{-7}$。
+
+\clearpage
+\section{训练与模型选择}
+\subsection{正则化}
+训练集中同一个来源视频最多提供了 398 个片段。为减少大型来源视频的影响，若某来源有 $n_s$ 条录音，则每条的抽样权重为 $1/\sqrt{n_s}$。每轮有放回抽取 1\,954 次。计算指标时，原始片段各计一次。
+
+采用 AdamW，学习率为 0.0015，权重衰减为 0.03，批大小为 64，梯度范数上限为 2。输入和回归头之前的 Dropout 概率分别为 0.15 和 0.30。每次优化后按照 $\bar\theta\gets0.96\bar\theta+0.04\theta$ 更新评估权重。全部计算使用 CPU。
+
+\subsection{选模标准和早停}
+在标准化的目标上最小化 $\mathcal L=\mathrm{MSE}_z+0.75(1-\overline{\mathrm{CCC}}_z)$，横线表示对 V 和 A 求平均。一致性相关系数 [3] 同时考虑相关性、尺度和均值偏差。
+\[
+\mathrm{CCC}(y,p)=\frac{2\operatorname{cov}(y,p)}
+{\sigma_y^2+\sigma_p^2+(\bar y-\bar p)^2}.
+\]
+在原始尺度上用 $J=\mathrm{MSE}_{val}-0.03\,\overline{\mathrm{CCC}}_{val}$ 选择轮次。最多训练 20 轮。若连续五轮未将参考值降低超过 0.0003，则结束训练。所有已运行的轮次均参与比较，保存实际 $J$ 最小的权重。
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth]{figures/curves-zh.png}
+\captionof{figure}{左图为训练集和验证集的 MSE，右图为验证集平均 CCC。图例中的数字为随机种子，圆点对应选模指标 $J$ 最小的轮次。}
+\end{exhibit}
+
+\clearpage
+\section{实验结果}
+\subsection{方差的作用}
+每对实验采用相同输入、相同随机种子对应的抽样顺序和训练规则。对照网络只将 16 个均值送入回归头。由于线性层的输入维数减少，参数总数相应少 32 个。
+
+\begin{exhibit}
+\captionof{table}{所选轮次和验证集平均 CCC}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{仅均值} & \multicolumn{2}{c}{均值与方差}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+随机种子 & 所选轮 / 总轮数 & CCC & 所选轮 / 总轮数 & CCC\\\midrule
+1234 & 11 / 16 & 0.1761 & 15 / 20 & 0.2467\\
+2025 & 19 / 20 & 0.1995 & 14 / 19 & 0.2264\\
+3407 & 3 / 8 & 0.1579 & 13 / 15 & 0.2332\\\bottomrule
+\end{tabularx}
+\end{exhibit}
+三个随机种子下，加入方差均提高了验证平均 CCC。主模型三次训练的平均值和样本标准差为 $0.2354\pm0.0104$。最终评估先逐片段对三组预测取等权平均，再计算指标，得到 0.2379。
+
+\subsection{训练集和验证集的误差差距}
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth]{figures/gap-zh.png}
+\captionof{figure}{分别复评两组数据得到的 MSE。右侧差距用未舍入的数值计算。}
+\end{exhibit}
+与原 STPNet 相比，差距从 0.02361 降至 0.01044，缩小了 55.8\%。部分差距缩小来自训练误差上升。验证 MSE 同时从 0.08301 降至 0.08018，降低了 3.4\%。仅均值组的差距更小，但验证误差更高，因此不能只用差距的大小判断模型质量。
+
+若让所有来源视频被抽中的概率相同，误差差距进一步缩小至 0.00729，但平均 CCC 降至 0.2235。若将输出前的 Dropout 提高到 0.50，验证 MSE 为 0.08012，平均 CCC 为 0.2197。主配置保留了平均 CCC 更高的 $1/\sqrt{n_s}$ 抽样权重和 0.30 的 Dropout。
+
+\clearpage
+\section{误差与局限}
+\begin{exhibit}
+\captionof{table}{全部 226 条验证录音的结果}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+模型 & 效价 CCC & 唤醒度 CCC & 平均 CCC & 效价 RMSE & 唤醒度 RMSE\\\midrule
+训练集均值 & 0.0000 & 0.0000 & 0.0000 & 0.3610 & 0.2285\\
+STPNet & 0.1376 & 0.1741 & 0.1558 & 0.3444 & 0.2177\\
+仅均值 & 0.2387 & 0.1221 & 0.1804 & 0.3324 & 0.2291\\
+均值与方差 & 0.2650 & 0.2107 & \textbf{0.2379} & 0.3340 & 0.2209\\\bottomrule
+\end{tabularx}
+\end{exhibit}
+\begin{exhibit}
+\centering
+\includegraphics[width=.94\linewidth]{figures/scatter-zh.png}
+\captionof{figure}{主模型预测与真实标注。点线表示预测值与标注完全相等。}
+\end{exhibit}
+在 56 条真实效价为负的录音中，新版有 25 条的预测符号正确，原 STPNet 为 8 条。在 45 条真实唤醒度高于 0.7 的录音中，预测仍全部低于该阈值。唤醒度 CCC 有所提高，但其 RMSE 从 0.2177 升至 0.2209。
+
+来自训练集已有视频的 125 条录音，平均 CCC 为 0.1339。来自新视频的 101 条录音，平均 CCC 为 0.3890。两组都属于同一验证集，样本构成不同。
+
+\nonumbersection{结论}
+统计池化把不同长度的语音转换为 32 维表示。新版 CNN 的验证误差和两组数据的误差差距均有所降低。强唤醒度依然容易被低估，部分训练后期仍有过拟合迹象。泛化能力还需要在独立测试集上验证。
+
+\nonumbersection{参考文献}
+{\footnotesize\noindent [1] 《神经网络》课程实验指导书，实验 6。\par
+\noindent [2] Okabe K. et al. Attentive Statistics Pooling for Deep Speaker Embedding. 2018. \url{https://arxiv.org/abs/1803.10963}\par
+\noindent [3] Lin L. I-K. A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics, 45, 1989, pp. 255–268.}

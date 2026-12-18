@@ -1,0 +1,56 @@
+课程实验数据读取样例
+
+这是一份用于看懂数据如何读取的小样本。每份标注选取一个真实片段的 13 帧，
+一共 6 份标注、78 张 JPG、4 个 WAV。可以直接运行下方的查看命令，无需训练。
+
+数据放在哪里
+
+  Ryerson/              RAVDESS 的 train、test 标注，Video/ 帧和 Audio/ 录音
+  OMGEmotionChallenge/  OMG 的 train、valid 标注，frames/ 帧和 wave/ 录音
+  AFEW-VA/              train、test 标注和 crop/ 帧
+
+一条标注怎么找到图像和录音
+
+打开 OMGEmotionChallenge/train_data_with_landmarks.txt。第一行开头是
+
+  04899849f_1\utterance_1.mp4\0.jpg 0.53726214745 -0.148039111232 0
+
+第 1 列拼到 frames/ 后面就是 JPG 路径。后面依次是 arousal（唤醒度）、
+valence（效价）和情绪类别。0 对应 anger。最后 136 个数是 68 个 (x, y) 关键点。
+同一个片段文件夹内的 JPG 共用 wave/04899849f_1/utterance_1.mp4.wav。
+标注中的 utterance_1.mp4 是片段文件夹名，其内存放各帧 JPG。
+
+RAVDESS 用 Video/ 拼接第 1 列路径。找录音时，从片段名去掉 .mp4，
+把编号开头的 01- 改成 03-。例如训练样例对应
+Audio/Actor_01/03-01-07-01-01-01-01.wav。
+AFEW-VA 的第一列拼到 crop/，各行依次是路径、valence、arousal、136 个坐标值。
+
+实验 1、2 取标注里的关键点。实验 3 从片段路径找到 WAV，再提取音频特征。
+实验 4 读一张 JPG。实验 5 在同一片段里取多张 JPG，例如步长 3 时取 0、3、6、9、12。
+实验 6 用标注定位 WAV，再把它转成 Mel 频谱图。
+
+用项目自己的解析器实际读一次
+
+在“课程实验提交包”目录打开 PowerShell，粘贴下面这段。它只读取第一帧和对应录音。
+
+@'
+from pathlib import Path
+import cv2
+import numpy as np
+from scipy.io import wavfile
+from pytorch_5.common.datasets_parsers.av_parser import AVDBParser
+
+root = Path('my_work/data/OMGEmotionChallenge')
+parser = AVDBParser(root / 'frames', root / 'train_data_with_landmarks.txt')
+clip = parser.get_data()[0]
+frame = clip.data_samples[0]
+image = cv2.imdecode(np.fromfile(frame.img_rel_path, dtype=np.uint8), cv2.IMREAD_COLOR)
+rate, audio = wavfile.read(clip.wav_rel_path)
+print('JPG:', frame.img_rel_path, image.shape)
+print('Landmarks:', frame.landmarks.shape, 'First point:', frame.landmarks[0])
+print('Emotion:', frame.text_labels, 'Valence:', frame.valence, 'Arousal:', frame.arousal)
+print('WAV:', clip.wav_rel_path, 'Sample rate:', rate, 'Samples:', len(audio))
+'@ | python -
+
+运行后会看到图像形状 (224, 224, 3)、关键点形状 (68, 2)、情绪 anger，
+以及 WAV 的采样率 16000 Hz 和采样点数 169785。

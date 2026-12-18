@@ -1,0 +1,37 @@
+{
+  "updated": "2026-11-25T23:10:26+07:00",
+  "status": "complete",
+  "model": "ResNet18",
+  "verified": {
+    "Task4_ResNet18_NoAug_cuda0": {
+      "verified_epochs": 30,
+      "samples_per_epoch": 62062,
+      "batches_per_epoch": 1940,
+      "best_epoch": 16,
+      "best_mean_ccc": 0.34995171075276843,
+      "verified_validation_predictions": 7211,
+      "verified_summary": true,
+      "unseen_source_validation": {
+        "clips": 101,
+        "ccc_valence": 0.22698229376063578,
+        "ccc_arousal": 0.10053878962336935,
+        "mean_ccc": 0.16376054169200255
+      }
+    },
+    "Task4_Exp4_ResNet18_Pretrained_cuda0": {
+      "verified_epochs": 30,
+      "samples_per_epoch": 62062,
+      "batches_per_epoch": 1940,
+      "best_epoch": 11,
+      "best_mean_ccc": 0.3555618549285297,
+      "verified_validation_predictions": 7211,
+      "verified_summary": true,
+      "unseen_source_validation": {
+        "clips": 101,
+        "ccc_valence": 0.39920838622425797,
+        "ccc_arousal": 0.18018594791608178,
+        "mean_ccc": 0.2896971670701699
+      }
+    }
+  }
+}

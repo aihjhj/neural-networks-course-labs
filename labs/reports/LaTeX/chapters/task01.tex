@@ -1,0 +1,365 @@
+\taskchapter{Визуализация многомерных данных}\label{task1}
+
+\noindent \textit{Реализация t-SNE на PyTorch и сравнение с PCA}\par
+
+\nonumbersection{Введение}
+
+В работе исследуется, насколько различаются выражения отвращения и удивления по расположению 68 ключевых точек лица. Каждый видеоклип представлен одной точкой на плоскости. Линейная проекция методом главных компонент (PCA) сопоставлена с нелинейной проекцией t-SNE, реализованной на PyTorch.
+
+В обоих случаях положение точек определяется без учета меток эмоций. Метки используются для окраски диаграмм и количественной оценки разделимости классов.
+
+\section{Цель работы и характеристика данных}
+
+\subsection{Постановка задачи}
+
+Цель работы состоит в разработке признаков, повышающих разделимость эмоций, и в реализации нелинейного отображения, сохраняющего локальное соседство объектов. Для этого рассчитываются мимические характеристики кадра, формируются два представления клипа и для каждого строятся проекции в одну и ту же размерность.
+
+Сопоставление двух способов описания одних и тех же клипов позволяет отделить влияние признаков от влияния самой проекции. В качестве меры разделимости выбран коэффициент силуэта, который сопоставляет расстояния внутри класса и между классами.
+
+\subsection{Выборка RAVDESS}
+
+Из обучающей части RAVDESS [2] отобраны клипы двух категорий — «отвращение» (код 7) и «удивление» (код 8). Координаты взяты из списка train\_\allowbreak{}data\_\allowbreak{}with\_\allowbreak{}landmarks.txt. Во всех опытах сохранен один и тот же порядок клипов.
+
+Кадр принимается при наличии 68 точек и конечных геометрических значений. Клип входит в выборку при наличии хотя бы трех таких кадров. В обоих представлениях усреднение выполняется по одному набору валидных кадров, поэтому различие в силуэте нельзя объяснить сменой состава клипов.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Исходные данные и выборка для проекций}\label{t1-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Показатель} & \textbf{Значение} \\
+\midrule
+Кадры в исходном списке до фильтрации & 33~087 \\
+Клипы Disgust / Surprised & 160 / 160 \\
+Число точек в каждой проекции & 320 \\
+Исходные координаты на клип & 136 чисел \\
+Геометрические признаки на клип & 16 чисел \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Исходные координаты хранятся в пикселях. На их среднее влияют положение головы и размер лица. Средняя геометрия дает более компактное описание конфигурации точек, сохраняя характерное раскрытие рта и глаз. В этой постановке устойчивость к продолжительности записи достигается усреднением по времени.
+
+\section{Методика исследования}
+
+\subsection{Выравнивание и признаки лица}
+
+Рассмотрим фрагмент записи актера Actor\_01 с меткой «отвращение» (код 7). В каждой из 13 строк последние 136 чисел задают 68 пар координат. После усреднения по кадрам фрагменту соответствует одна строка матрицы признаков.
+
+Ключевые точки нумеруются с нуля, ось $y$ направлена вниз. В первом кадре выбранного фрагмента расстояние между центрами глаз составляет 78,893 пикселя.
+
+Для каждого кадра центры левого и правого глаз вычисляются по шести точкам. Начало координат переносится в кончик носа $p_{30}$ при нумерации от нуля. Межглазное расстояние d задает масштаб, а угол $\theta$ между осью изображения и линией глаз используется для плоского поворота.
+
+\[
+\tilde p_k = \frac{R(-\theta)\,(p_k-p_{30})}{d+\varepsilon}
+\]
+
+По выровненным точкам рассчитываются расстояния, отношения и вертикальные смещения. Раскрытие глаза определяется отношением средней длины двух вертикальных отрезков к ширине глаза. Признаки губ включают абсолютное раскрытие после нормировки и отношение высоты к ширине.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Состав 16 признаков кадра}\label{t1-2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.66\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.39\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Область} & \textbf{Число} & \textbf{Признаки} \\
+\midrule
+Рот и челюсть & 9 & Ширина, две высоты, два отношения, высоты уголков, положение верхней губы и подбородка \\
+Глаза & 2 & Коэффициент раскрытия каждого глаза \\
+Брови и нос & 5 & Две высоты бровей, высота их внутренних концов, расстояние между бровями, высота крыльев носа \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{Пример расчета для губ}
+
+Ширину задают точки 48 и 54, высоту — 51 и 57. Обе длины делятся на межглазное расстояние. Для каждого кадра сначала вычисляется отношение высоты к ширине, затем отношения усредняются по 13 кадрам.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Нормированные размеры рта в учебном примере}\label{t1-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.36\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Измерение} & \textbf{Ширина} & \textbf{Высота} & \textbf{Высота / ширина} \\
+\midrule
+Первый кадр & 0,8767 & 0,3944 & 0,4499 \\
+Среднее по 13 кадрам & 0,8700 & 0,3895 & 0,4458 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{Построение вектора клипа}
+
+Для клипа с T валидными кадрами вычисляется среднее по кадрам. Базовое представление усредняет 136 исходных координат, геометрическое — 16 мимических признаков. При таком выборе один длительный клип получает на диаграмме тот же вес, что и короткий.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Размерности от кадра до проекции}\label{t1-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.44\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.56\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Этап} & \textbf{Размерность} \\
+\midrule
+Координаты одного кадра & 68$\times$2 \\
+Усредненные исходные координаты клипа & 1$\times$136 \\
+Усредненная геометрия после выравнивания & 1$\times$16 \\
+Строка после двумерной проекции всего набора & 1$\times$2 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Расчет для 13 кадров иллюстрирует переход от отдельного кадра к клипу. Для построения проекций использованы все 320 клипов выбранных категорий.
+
+\subsection{Линейная и нелинейная проекции}
+
+Перед проекцией каждый столбец стандартизируется. PCA сразу выбирает две главные компоненты. Для t-SNE входные векторы предварительно переводятся в пространство не более 50 компонент. Фактическая размерность на этом шаге равна 50 для исходных координат и 16 для геометрии.
+
+В t-SNE [3] сначала строятся условные вероятности соседства. Для каждой точки двоичный поиск настраивает ширину гауссова ядра так, чтобы энтропия соответствовала perplexity 30. Симметризация условных вероятностей дает P. В проекции используется ядро Стьюдента с одной степенью свободы.
+
+\[
+q_{ij} = \frac{(1+\lVert y_i-y_j\rVert^2)^{-1}}{\sum_{k\ne l}(1+\lVert y_k-y_l\rVert^2)^{-1}}
+\]
+
+\[
+D_{\mathrm{KL}}(P\parallel Q) = \sum_{i\ne j}p_{ij}\ln\!\left(\frac{p_{ij}}{q_{ij}}\right)
+\]
+
+\subsection{Метрика и параметры}
+
+Для точки измеряется среднее расстояние a до точек своего класса и среднее расстояние b до ближайшего другого класса. Силуэт равен (b - a) / max(a, b). Среднее по точкам близко к нулю при сильном взаимном перекрытии и возрастает при более плотных внутриклассовых группах.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Параметры оптимизации t-SNE}\label{t1-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.12\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.88\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Параметр} & \textbf{Значение} \\
+\midrule
+Размерность проекции / perplexity & 2 / 30 \\
+Adam и начальная скорость обучения & 0,1 \\
+Эпохи / наблюдения в полном батче & 1~000 / 102~080 пар \\
+Фиксация генераторов & seed = 42 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\section{Реализация}
+
+\subsection{dataviz.py — calc\_\allowbreak{}features}
+
+AVDBParser с ungroup=False объединяет кадры одного клипа. После отбора классов 7 и 8 в обе матрицы попадают одни и те же кадры. Из набора удаляются кадры без 68 точек и кадры с нечисловыми или бесконечными признаками.
+
+\begin{exhibit}
+\codecaption{Агрегация в dataviz.py}\label{c1-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+if len(frame_feats) < 3:
+    continue
+frame_feats = np.asarray(frame_feats, dtype=np.float32)
+targets.append(label)
+raw_coords.append(np.mean(landmarks, axis=0))
+geometry_means.append(frame_feats.mean(axis=0))
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{Распределение соседей в tsne.py}
+
+Для каждого объекта i функция joint\_\allowbreak{}probabilities исключает расстояние до самого себя. Из остальных квадратов расстояний вычитается минимум строки. После нормировки общий множитель сокращается, а максимальный вес в строке равен единице.
+
+\begin{exhibit}
+\codecaption{Условные вероятности в tsne.py}\label{c1-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+weights = np.exp(-distances * precision[:, None])
+normalizer = weights.sum(axis=1)
+conditional = weights / normalizer[:, None]
+\end{Verbatim}
+\end{exhibit}
+
+Параметр precision регулирует ширину ядра. Если энтропия строки выше ln(30), распределение нужно сузить. Поиск заканчивается при максимальном отклонении менее 0,00001 либо после 60 итераций. Затем $p_{ij}=[p(j\mid i)+p(i\mid j)]/(2N)$.
+
+Здесь $p(j\mid i)$ — вероятность выбрать j соседом точки i. Сложение двух направлений дает одинаковый вес парам (i, j) и (j, i).
+
+В обоих представлениях получена симметричная матрица $P$ с нулевой диагональю. Отклонение суммы ее элементов от единицы меньше $10^{-12}$.
+
+\subsection{Формирование пар и вычисление KL}
+
+\begin{exhibit}
+\codecaption{Удаление диагонали в dataviz.py}\label{c1-3}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+i, j = np.indices(pij.shape)
+i, j = i.ravel(), j.ravel()
+pij = pij.ravel().astype("float32")
+idx = i != j
+i, j, pij = i[idx], j[idx], pij[idx]
+\end{Verbatim}
+\end{exhibit}
+
+Остаются 320 $\times$ 319 = 102~080 направленных пар. В таблице nn.Embedding хранится 320 $\times$ 2 параметров. Начальные координаты имеют нормальное распределение со средним 0 и стандартным отклонением 0,0001.
+
+Для вычисления сходства координаты обеих точек каждой пары извлекаются из общей таблицы. Градиенты по всем парам, содержащим данную точку, суммируются при обратном распространении.
+
+\begin{exhibit}
+\codecaption{Фрагмент расчета сходства и KL в tsne.py}\label{c1-4}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+x_i = self.logits(i.long())
+x_j = self.logits(j.long())
+dist_sq = torch.sum((x_i - x_j) ** 2, dim=1)
+qij = 1.0 / (1.0 + dist_sq)
+eps = 1e-12
+qij = qij / (torch.sum(qij) + eps)
+pij_safe = torch.clamp(pij, min=eps)
+qij_safe = torch.clamp(qij, min=eps)
+return (pij * (torch.log(pij_safe) - torch.log(qij_safe))).sum()
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{Обновление координат в wrapper.py}
+
+\begin{exhibit}
+\codecaption{Шаг оптимизации в Wrapper.fit}\label{c1-5}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+for epoch in range(self.epochs):
+    self.optimizer.zero_grad()
+    loss = self.model(pij, i, j)
+    loss.backward()
+    self.optimizer.step()
+    loss_val = loss.item()
+    self.loss_history.append(loss_val)
+\end{Verbatim}
+\end{exhibit}
+
+Нормирующая сумма для $Q$ охватывает все упорядоченные пары различных клипов. Поэтому Wrapper.fit обрабатывает их одним батчем. За каждую из 1~000 эпох Adam обновляет координаты один раз, а значение KL вычисляется до обновления.
+
+Аргументы обоих логарифмов ограничены снизу величиной $10^{-12}$, что исключает вычисление логарифма нуля.
+
+\section{Результаты и их обсуждение}
+
+\subsection{Проверка разделения до проекции}
+
+Столбцы каждого представления стандартизированы отдельно. По всем неупорядоченным парам различных клипов рассчитаны средние евклидовы расстояния внутри классов и между классами. В таблице приведено также отношение межклассового среднего к внутриклассовому.
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Средние расстояния между клипами после стандартизации}\label{t1-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.24\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.8\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Представление} & \textbf{Внутри классов} & \textbf{Между классами} & \textbf{Отношение} \\
+\midrule
+Исходные координаты & 15,2723 & 16,0536 & 1,0512 \\
+Выровненная геометрия & 5,0479 & 5,6760 & 1,1244 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+После выравнивания отношение межклассового расстояния к внутриклассовому возросло. Абсолютные расстояния напрямую несопоставимы из-за разной размерности пространств. Коэффициент силуэта до проекции увеличился с 0,0484 до 0,1019, а после t-SNE — с 0,0140 до 0,1435.
+
+В геометрическом представлении средняя относительная высота внутренних концов бровей равна 0,2883 для отвращения и 0,3354 для удивления. Для отношения высоты губ к ширине средние почти совпадают, 0,5390 и 0,5387. Различия зависят от выбранного признака.
+
+\subsection{Сходимость и количественное сравнение}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task01-01.png}
+\captionof{figure}{Динамика KL для исходных координат и геометрических признаков}\label{f1-1}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Значения KL на контрольных эпохах}\label{t1-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.02\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.14\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Признаки} & \textbf{1} & \textbf{100} & \textbf{250} & \textbf{500} & \textbf{1~000} \\
+\midrule
+Координаты & 2,261760 & 0,794551 & 0,660001 & 0,614831 & 0,585542 \\
+Геометрия & 2,269450 & 0,747565 & 0,642775 & 0,614732 & 0,606310 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Силуэт для признаков и двумерных проекций}\label{t1-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.4\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.8\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Представление} & \textbf{До проекции} & \textbf{PCA} & \textbf{PyTorch t-SNE} \\
+\midrule
+Исходные координаты & 0,0484 & 0,0174 & 0,0140 \\
+Выровненная геометрия & 0,1019 & 0,1141 & 0,1435 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+В обоих прогонах минимум KL приходится на 1~000-ю эпоху. KL измеряет согласие между двумя распределениями соседств внутри конкретного прогона. Силуэт дает отдельную оценку разделения известных классов и используется для сравнения двух представлений.
+
+\subsection{Доля объясненной дисперсии PCA}
+
+Для стандартизированных столбцов вычислены собственные значения матрицы $G=X^{\mathrm{T}}X$. Доля компоненты равна ее собственному значению, деленному на сумму всех собственных значений.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Доля дисперсии первых двух компонент}\label{t1-9}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.72\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Признаки} & \textbf{PC1, \%} & \textbf{PC2, \%} & \textbf{Сумма, \%} \\
+\midrule
+Координаты, 136 & 32,21 & 20,56 & 52,77 \\
+Геометрия, 16 & 33,53 & 27,56 & 61,10 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{Сопоставление проекций}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task01-02.png}
+\captionof{figure}{PCA и PyTorch t-SNE для 16 геометрических признаков}\label{f1-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task01-03.png}
+\captionof{figure}{Те же методы для 136 исходных усредненных координат}\label{f1-3}
+\end{exhibit}
+
+На рисунке 2 в проекции t-SNE заметны локальные группы точек одного цвета, хотя классы частично перекрываются. Для исходных координат (рисунок 3) коэффициент силуэта немного выше у PCA. Сравнение правых панелей двух рисунков показывает, как меняется результат t-SNE при смене представления клипа.
+
+\subsection{Десять ближайших соседей каждого клипа}
+
+Для каждой точки найдены десять ближайших других точек по евклидову расстоянию. Из 3~200 направленных связей подсчитаны сохраненные после проекции и связи внутри одной эмоции. Эталон соседства для каждой строки — полное стандартизированное пространство соответствующих признаков.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Сохранение соседей и однородность классов}\label{t1-10}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.1\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.3\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Признаки} & \textbf{Метод} & \textbf{Сохранено} & \textbf{Тот же класс} & \textbf{Силуэт} \\
+\midrule
+136 & PCA & 1028 & 1754 & 0,0174 \\
+136 & t-SNE & 2201 & 2209 & 0,0140 \\
+16 & PCA & 1165 & 2051 & 0,1141 \\
+16 & t-SNE & 2129 & 2470 & 0,1435 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+На геометрии t-SNE сохраняет 66,53 \% исходных связей, PCA — 36,41 \%. В том же порядке доли соседей своего класса равны 77,19 \% и 64,09 \%. Это согласуется с локальными группами на рисунке 2.
+
+Для координат t-SNE лучше сохраняет соседство, хотя силуэт немного ниже, чем у PCA. Силуэт учитывает расстояния до всех объектов класса, поэтому плотные локальные группы могут сосуществовать с перекрытием классов в целом.
+
+\section{Заключение}
+
+На одних и тех же 320 клипах силуэт в стандартизированном пространстве увеличился с 0,0484 до 0,1019. Результат связывает улучшение с выравниванием и преобразованием ключевых точек в признаки мимики.
+
+На геометрических признаках после 1~000 эпох t-SNE дает более высокий силуэт, чем PCA (0,1435 против 0,1141). Для исходных координат порядок обратный. Следовательно, преимущество нелинейного метода зависит от того, как представлена мимика лица.
+
+Вывод ограничен двумя эмоциями, одной учебной выборкой и масштабом проекции. Усреднение не описывает порядок движений, а ключевые точки не содержат текстуру кожи. Диаграммы характеризуют разделимость признаков на выбранных клипах.
+
+\nonumbersection{Список использованных источников}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item Практические задания по курсу «Нейронные сети». Тема «Аудиовизуальное распознавание эмоций». Методические указания к заданию 1.
+
+\item Livingstone S. R., Russo F. A. The Ryerson Audio-Visual Database of Emotional Speech and Song. PLOS ONE. 2018. Vol. 13, e0196391.\sourceurl{https://doi.org/10.1371/journal.pone.0196391}
+
+\item Van der Maaten L., Hinton G. Visualizing Data using t-SNE. Journal of Machine Learning Research. 2008. Vol. 9. P. 2579–2605.\sourceurl{https://jmlr.org/papers/v9/vandermaaten08a.html}
+
+\end{enumerate}\endgroup

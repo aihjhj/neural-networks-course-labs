@@ -1,0 +1,1287 @@
+2026-11-25 18:10:24,080:INFO:Device: cuda:0 | Configuration:
+{   'batch_proc': {'use_async': False, 'use_pin_memory': False},
+    'dataset': {   'train': {   'local': {   'data_root': 'my_work/data/OMGEmotionChallenge/frames',
+                                             'file_list': 'my_work/data/OMGEmotionChallenge/train_data_with_landmarks.txt'},
+                                'server': {   'data_root': 'my_work/data/OMGEmotionChallenge/frames',
+                                              'file_list': 'my_work/data/OMGEmotionChallenge/train_data_with_landmarks.txt'}},
+                   'valid': {   'local': {   'data_root': 'my_work/data/OMGEmotionChallenge/frames',
+                                             'file_list': 'my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt'},
+                                'server': {   'data_root': 'my_work/data/OMGEmotionChallenge/frames',
+                                              'file_list': 'my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt'}}},
+    'ini_net': {'local': '', 'server': ''},
+    'logging': {   'log_dir': {   'local': 'results/task5_cnn_3d',
+                                  'server': 'results/task5_cnn_3d'},
+                   'snapshot_dir': {   'local': 'results/task5_cnn_3d/snapshots',
+                                       'server': 'results/task5_cnn_3d/snapshots'},
+                   'tb_log_dir': {   'local': 'results/task5_cnn_3d/tb_logs',
+                                     'server': 'results/task5_cnn_3d/tb_logs'}},
+    'losses': {'CCC': {'w': 0.5}, 'MSE': {'w': 1.0}},
+    'lr_scheduler': {   'gamma': 0.2,
+                        'milestones': [16, 24],
+                        'scale_lr': [1.0, 1],
+                        'scale_lr_fc': [1.0, 1],
+                        'type': 'MultiStepLR',
+                        'use_linear_decay': True},
+    'net': {   'depth': 18,
+               'fine_tune': False,
+               'pretrained': False,
+               'softmax_size': 2,
+               'type': 'SimpleCNN3D'},
+    'opt': {   'lr': 0.001,
+               'momentum': 0.9,
+               'type': 'Adam',
+               'weight_decay': 0.0001},
+    'parser': {'max_num_clips': 0, 'max_num_samples': 0},
+    'preproc': {   'aug': {   'color': 'RGB',
+                              'pad': 0,
+                              'use_center_crop': False,
+                              'use_cutout': False,
+                              'use_mirroring': True,
+                              'use_random_crop': False,
+                              'use_random_gray': False},
+                   'crop_size': 128,
+                   'data_frame': {'depth': 5, 'height': 128, 'width': 128},
+                   'is_color': True,
+                   'mean': 127.5,
+                   'scale': 0.007843},
+    'sampler': {   'samples_is_randomize': False,
+                   'step_size_for_samples': 1,
+                   'windows_per_clip': 8},
+    'seed': 1234,
+    'target_order': 'valence_arousal',
+    'test': {   'cuda_device': 0,
+                'dataset': {   'local': {   'data_root': 'my_work/data/OMGEmotionChallenge/frames',
+                                            'test_file_list': 'my_work/data/OMGEmotionChallenge/test_data_with_landmarks.txt'},
+                               'server': {   'data_root': 'my_work/data/OMGEmotionChallenge/frames',
+                                             'test_file_list': 'my_work/data/OMGEmotionChallenge/test_data_with_landmarks.txt'}},
+                'file_model': 'results/task5_cnn_3d/snapshots/Task5_Exp2_3D_d5_s1_cuda0/Task5_Exp2_3D_d5_s1_cuda0_best.model'},
+    'train': {   'cuda_device': 0,
+                 'early_stopping_patience': 0,
+                 'epochs': 30,
+                 'experiment_name': 'Task5_Exp2_3D_d5_s1',
+                 'snapshot_every_epochs': 0,
+                 'step_print': 0,
+                 'steps_per_epoch': 0,
+                 'validate_every_epochs': 1},
+    'train_batcher': {   'batch': 2,
+                         'disk_reader_process_num': 1,
+                         'queue_size': 4},
+    'valid_batcher': {   'batch': 2,
+                         'disk_reader_process_num': 1,
+                         'queue_size': 4}}
+2026-11-25 18:11:04,764:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0: training with epochs=30 | steps_per_epoch=977 | early_stopping_patience=0
+2026-11-25 18:11:04,764:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 1/30 started
+2026-11-25 18:15:37,528:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 1/30 | Train loss 0.583886 | Samples 15632 | LR 0.001
+2026-11-25 18:17:05,329:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 22.566%
+   MAE=0.3042, RMSE=0.3856, CCC=-0.0179
+   over-threshold error: mean=0.279, std=0.217
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 23.009%
+   MAE=0.2475, RMSE=0.2997, CCC=-0.0236
+   over-threshold error: mean=0.205, std=0.149
+---------
+
+2026-11-25 18:17:05,330:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 1 validation | Loss: 0.628539 | Acc(<0.1) V/A: 22.566% / 23.009% | CCC V/A: -0.0179 / -0.0236 | Mean CCC: -0.0208
+2026-11-25 18:17:05,358:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0: saved snapshot -> E:\py\emo\results\task5_cnn_3d\snapshots\Task5_Exp2_3D_d5_s1_cuda0\Task5_Exp2_3D_d5_s1_cuda0_best.model
+2026-11-25 18:17:05,366:DEBUG:Loaded backend agg version v2.2.
+2026-11-25 18:17:05,369:DEBUG:findfont: Matching sans\-serif:style=normal:variant=normal:weight=normal:stretch=normal:size=10.0.
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansMono-BoldOblique.ttf', name='DejaVu Sans Mono', style='oblique', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXGeneralBol.ttf', name='STIXGeneral', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXNonUniIta.ttf', name='STIXNonUnicode', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansMono-Bold.ttf', name='DejaVu Sans Mono', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizOneSymReg.ttf', name='STIXSizeOneSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansDisplay.ttf', name='DejaVu Sans Display', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmsy10.ttf', name='cmsy10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans-Bold.ttf', name='DejaVu Sans', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 0.33499999999999996
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizThreeSymReg.ttf', name='STIXSizeThreeSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXNonUniBol.ttf', name='STIXNonUnicode', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizTwoSymReg.ttf', name='STIXSizeTwoSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansMono.ttf', name='DejaVu Sans Mono', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXNonUniBolIta.ttf', name='STIXNonUnicode', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizFourSymBol.ttf', name='STIXSizeFourSym', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXGeneralBolIta.ttf', name='STIXGeneral', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,370:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmb10.ttf', name='cmb10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans-BoldOblique.ttf', name='DejaVu Sans', style='oblique', variant='normal', weight=700, stretch='normal', size='scalable')) = 1.335
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerif-BoldItalic.ttf', name='DejaVu Serif', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizFourSymReg.ttf', name='STIXSizeFourSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizOneSymBol.ttf', name='STIXSizeOneSym', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXNonUni.ttf', name='STIXNonUnicode', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmr10.ttf', name='cmr10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmss10.ttf', name='cmss10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerif.ttf', name='DejaVu Serif', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizTwoSymBol.ttf', name='STIXSizeTwoSym', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerif-Italic.ttf', name='DejaVu Serif', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmex10.ttf', name='cmex10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerif-Bold.ttf', name='DejaVu Serif', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmtt10.ttf', name='cmtt10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizFiveSymReg.ttf', name='STIXSizeFiveSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans.ttf', name='DejaVu Sans', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 0.05
+2026-11-25 18:17:05,372:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansMono-Oblique.ttf', name='DejaVu Sans Mono', style='oblique', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXGeneralItalic.ttf', name='STIXGeneral', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmmi10.ttf', name='cmmi10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerifDisplay.ttf', name='DejaVu Serif Display', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans-Oblique.ttf', name='DejaVu Sans', style='oblique', variant='normal', weight=400, stretch='normal', size='scalable')) = 1.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXGeneral.ttf', name='STIXGeneral', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizThreeSymBol.ttf', name='STIXSizeThreeSym', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GARAIT.TTF', name='Garamond', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\trebuc.ttf', name='Trebuchet MS', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ONYX.TTF', name='Onyx', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LHANDW.TTF', name='Lucida Handwriting', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\timesbd.ttf', name='Times New Roman', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candarab.ttf', name='Candara', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LSANSI.TTF', name='Lucida Sans', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LSANS.TTF', name='Lucida Sans', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\verdanaz.ttf', name='Verdana', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 4.971363636363637
+2026-11-25 18:17:05,373:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\COPRGTL.TTF', name='Copperplate Gothic Light', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FZSTK.TTF', name='FZShuTi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERI____.TTF', name='Perpetua', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoesc.ttf', name='Segoe Script', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SegUIVar.ttf', name='Segoe UI Variable', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SimsunExtG.ttf', name='SimSun-ExtG', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCCM____.TTF', name='Tw Cen MT Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\georgia.ttf', name='Georgia', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibril.ttf', name='Calibri', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOUDOSI.TTF', name='Goudy Old Style', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibrib.ttf', name='Calibri', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\micross.ttf', name='Microsoft Sans Serif', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibri.ttf', name='Calibri', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,374:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\constani.ttf', name='Constantia', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCCB___.TTF', name='Rockwell Condensed', style='normal', variant='normal', weight=700, stretch='condensed', size='scalable')) = 10.535
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRABKIT.TTF', name='Franklin Gothic Book', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuil.ttf', name='Segoe UI', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_I.TTF', name='Bodoni MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbelb.ttf', name='Corbel', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\WINGDNG2.TTF', name='Wingdings 2', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOUDYSTO.TTF', name='Goudy Stout', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LCALLIG.TTF', name='Lucida Calligraphy', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\times.ttf', name='Times New Roman', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRAMDCN.TTF', name='Franklin Gothic Medium Cond', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ntailu.ttf', name='Microsoft New Tai Lue', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoepr.ttf', name='Segoe Print', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segmdl2.ttf', name='Segoe MDL2 Assets', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,375:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILB____.TTF', name='Gill Sans MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STCAIYUN.TTF', name='STCaiyun', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LFAX.TTF', name='Lucida Fax', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_BI.TTF', name='Bodoni MT', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HARNGTON.TTF', name='Harrington', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candara.ttf', name='Candara', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbeli.ttf', name='Corbel', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRADM.TTF', name='Franklin Gothic Demi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\arial.ttf', name='Arial', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 6.413636363636363
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PARCHM.TTF', name='Parchment', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\gadugi.ttf', name='Gadugi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\consola.ttf', name='Consolas', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,376:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simkai.ttf', name='KaiTi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeui.ttf', name='Segoe UI', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cambriaz.ttf', name='Cambria', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOTHICI.TTF', name='Century Gothic', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SHOWG.TTF', name='Showcard Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRAHVIT.TTF', name='Franklin Gothic Heavy', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOOKOSBI.TTF', name='Bookman Old Style', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ANTQUAI.TTF', name='Book Antiqua', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\georgiai.ttf', name='Georgia', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BERNHC.TTF', name='Bernard MT Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_CR.TTF', name='Bodoni MT', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SansSerifCollection.ttf', name='Sans Serif Collection', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Inkfree.ttf', name='Ink Free', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msyh.ttc', name='Microsoft YaHei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,377:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguili.ttf', name='Segoe UI', style='italic', variant='normal', weight=300, stretch='normal', size='scalable')) = 11.145
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\YuGothL.ttc', name='Yu Gothic', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCB_____.TTF', name='Tw Cen MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BSSYM7.TTF', name='Bookshelf Symbol 7', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCKBI.TTF', name='Rockwell', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\REFSPCL.TTF', name='MS Reference Specialty', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STLITI.TTF', name='STLiti', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ERASLGHT.TTF', name='Eras Light ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LSANSDI.TTF', name='Lucida Sans', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRUSHSCI.TTF', name='Brush Script MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERBI___.TTF', name='Perpetua', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCKB.TTF', name='Rockwell', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguibli.ttf', name='Segoe UI', style='italic', variant='normal', weight=900, stretch='normal', size='scalable')) = 11.525
+2026-11-25 18:17:05,378:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msjh.ttc', name='Microsoft JhengHei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MOD20.TTF', name='Modern No. 20', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\courbi.ttf', name='Courier New', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOUDOSB.TTF', name='Goudy Old Style', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LBRITEI.TTF', name='Lucida Bright', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msjhbd.ttc', name='Microsoft JhengHei', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ariali.ttf', name='Arial', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 7.413636363636363
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\mingliub.ttc', name='MingLiU-ExtB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PAPYRUS.TTF', name='Papyrus', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ANTQUAB.TTF', name='Book Antiqua', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Dengl.ttf', name='DengXian', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CENSCBK.TTF', name='Century Schoolbook', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuisl.ttf', name='Segoe UI', style='normal', variant='normal', weight=350, stretch='normal', size='scalable')) = 10.0975
+2026-11-25 18:17:05,379:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msgothic.ttc', name='MS Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\webdings.ttf', name='Webdings', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\comici.ttf', name='Comic Sans MS', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibrii.ttf', name='Calibri', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\consolai.ttf', name='Consolas', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\DUBAI-LIGHT.TTF', name='Dubai', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\OUTLOOK.TTF', name='MS Outlook', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\bahnschrift.ttf', name='Bahnschrift', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ENGR.TTF', name='Engravers MT', style='normal', variant='normal', weight=500, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ebrima.ttf', name='Ebrima', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MAIAN.TTF', name='Maiandra GD', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_CI.TTF', name='Bodoni MT', style='italic', variant='normal', weight=400, stretch='condensed', size='scalable')) = 11.25
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\RAVIE.TTF', name='Ravie', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,380:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\RAGE.TTF', name='Rage Italic', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\phagspab.ttf', name='Microsoft PhagsPa', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCM_____.TTF', name='Tw Cen MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERTILI.TTF', name='Perpetua Titling MT', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\verdana.ttf', name='Verdana', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 3.6863636363636365
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOTHICBI.TTF', name='Century Gothic', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILLUBCD.TTF', name='Gill Sans Ultra Bold Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuib.ttf', name='Segoe UI', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\NIAGENG.TTF', name='Niagara Engraved', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GIL_____.TTF', name='Gill Sans MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOTHICB.TTF', name='Century Gothic', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\VIVALDII.TTF', name='Vivaldi', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\framdit.ttf', name='Franklin Gothic Medium', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,381:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALISTB.TTF', name='Calisto MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\palai.ttf', name='Palatino Linotype', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\courbd.ttf', name='Courier New', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\arialbi.ttf', name='Arial', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 7.698636363636363
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STSONG.TTF', name='STSong', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STXINWEI.TTF', name='STXinwei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LeelawUI.ttf', name='Leelawadee UI', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LSANSD.TTF', name='Lucida Sans', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\NotoSansSC-VF.ttf', name='Noto Sans SC', style='normal', variant='normal', weight=100, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\l_10646.ttf', name='Lucida Sans Unicode', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\trebucbd.ttf', name='Trebuchet MS', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARLRDBD.TTF', name='Arial Rounded MT Bold', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,382:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LFAXDI.TTF', name='Lucida Fax', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PALSCRI.TTF', name='Palace Script MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GARA.TTF', name='Garamond', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\timesi.ttf', name='Times New Roman', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LTYPEB.TTF', name='Lucida Sans Typewriter', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\trebucit.ttf', name='Trebuchet MS', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARIALNI.TTF', name='Arial', style='italic', variant='normal', weight=400, stretch='condensed', size='scalable')) = 7.613636363636363
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\consolab.ttf', name='Consolas', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\KUNSTLER.TTF', name='Kunstler Script', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msyhl.ttc', name='Microsoft YaHei', style='normal', variant='normal', weight=290, stretch='normal', size='scalable')) = 10.1545
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STZHONGS.TTF', name='STZhongsong', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BELLB.TTF', name='Bell MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,383:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simfang.ttf', name='FangSong', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PER_____.TTF', name='Perpetua', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\monbaiti.ttf', name='Mongolian Baiti', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguisbi.ttf', name='Segoe UI', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ANTQUABI.TTF', name='Book Antiqua', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\NotoSerifSC-VF.ttf', name='Noto Serif SC', style='normal', variant='normal', weight=200, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STXINGKA.TTF', name='STXingkai', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FORTE.TTF', name='Forte', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguisb.ttf', name='Segoe UI', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simsunb.ttf', name='SimSun-ExtB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCBI____.TTF', name='Tw Cen MT', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LFAXD.TTF', name='Lucida Fax', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\pala.ttf', name='Palatino Linotype', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERB____.TTF', name='Perpetua', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LBRITE.TTF', name='Lucida Bright', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\verdanab.ttf', name='Verdana', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 3.9713636363636367
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\sylfaen.ttf', name='Sylfaen', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SNAP____.TTF', name='Snap ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\VINERITC.TTF', name='Viner Hand ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,384:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALIST.TTF', name='Calisto MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MISTRAL.TTF', name='Mistral', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candaraz.ttf', name='Candara', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibriz.ttf', name='Calibri', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cour.ttf', name='Courier New', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILSANUB.TTF', name='Gill Sans Ultra Bold', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candarali.ttf', name='Candara', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_BLAI.TTF', name='Bodoni MT', style='italic', variant='normal', weight=900, stretch='normal', size='scalable')) = 11.525
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SegoeIcons.ttf', name='Segoe Fluent Icons', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_PSTC.TTF', name='Bodoni MT', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCCEB.TTF', name='Tw Cen MT Condensed Extra Bold', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MTCORSVA.TTF', name='Monotype Corsiva', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRADHITC.TTF', name='Bradley Hand ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_B.TTF', name='Bodoni MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,386:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SCHLBKBI.TTF', name='Century Schoolbook', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SitkaVF-Italic.ttf', name='Sitka', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MAGNETOB.TTF', name='Magneto', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BAUHS93.TTF', name='Bauhaus 93', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\georgiaz.ttf', name='Georgia', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LBRITED.TTF', name='Lucida Bright', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILI____.TTF', name='Gill Sans MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERTIBD.TTF', name='Perpetua Titling MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOOKOSI.TTF', name='Bookman Old Style', style='italic', variant='normal', weight=300, stretch='normal', size='scalable')) = 11.145
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LATINWD.TTF', name='Wide Latin', style='normal', variant='normal', weight=400, stretch='expanded', size='scalable')) = 10.25
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TEMPSITC.TTF', name='Tempus Sans ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\timesbi.ttf', name='Times New Roman', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SitkaVF.ttf', name='Sitka', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,387:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguibl.ttf', name='Segoe UI', style='normal', variant='normal', weight=900, stretch='normal', size='scalable')) = 10.525
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STHUPO.TTF', name='STHupo', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CENTAUR.TTF', name='Centaur', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BROADW.TTF', name='Broadway', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguisym.ttf', name='Segoe UI Symbol', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\YuGothR.ttc', name='Yu Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GARABD.TTF', name='Garamond', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\OCRAEXT.TTF', name='OCR A Extended', style='normal', variant='normal', weight=400, stretch='expanded', size='scalable')) = 10.25
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simsun.ttc', name='SimSun', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbell.ttf', name='Corbel', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\comicz.ttf', name='Comic Sans MS', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FTLTLT.TTF', name='Footlight MT Light', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LBRITEDI.TTF', name='Lucida Bright', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\trebucbi.ttf', name='Trebuchet MS', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Dengb.ttf', name='DengXian', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuiz.ttf', name='Segoe UI', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,388:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cambria.ttc', name='Cambria', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeprb.ttf', name='Segoe Print', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_CBI.TTF', name='Bodoni MT', style='italic', variant='normal', weight=700, stretch='condensed', size='scalable')) = 11.535
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOOKOSB.TTF', name='Bookman Old Style', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\tahoma.ttf', name='Tahoma', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CURLZ___.TTF', name='Curlz MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\framd.ttf', name='Franklin Gothic Medium', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\impact.ttf', name='Impact', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbelli.ttf', name='Corbel', style='italic', variant='normal', weight=300, stretch='normal', size='scalable')) = 11.145
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\malgunsl.ttf', name='Malgun Gothic', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRADMIT.TTF', name='Franklin Gothic Demi', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ELEPHNTI.TTF', name='Elephant', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\VLADIMIR.TTF', name='Vladimir Script', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\INFROMAN.TTF', name='Informal Roman', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_R.TTF', name='Bodoni MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BELLI.TTF', name='Bell MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GLECB.TTF', name='Gloucester MT Extra Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\JOKERMAN.TTF', name='Jokerman', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,389:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\palabi.ttf', name='Palatino Linotype', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BELL.TTF', name='Bell MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\POORICH.TTF', name='Poor Richard', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\constanb.ttf', name='Constantia', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguiemj.ttf', name='Segoe UI Emoji', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LTYPEO.TTF', name='Lucida Sans Typewriter', style='oblique', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\tahomabd.ttf', name='Tahoma', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\COPRGTB.TTF', name='Copperplate Gothic Bold', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\couri.ttf', name='Courier New', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\malgun.ttf', name='Malgun Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALIFR.TTF', name='Californian FB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ELEPHNT.TTF', name='Elephant', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\mvboli.ttf', name='MV Boli', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\OLDENGL.TTF', name='Old English Text MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguisli.ttf', name='Segoe UI', style='italic', variant='normal', weight=350, stretch='normal', size='scalable')) = 11.0975
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALIFB.TTF', name='Californian FB', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguihis.ttf', name='Segoe UI Historic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LTYPEBO.TTF', name='Lucida Sans Typewriter', style='oblique', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\arialbd.ttf', name='Arial', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 6.698636363636363
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FZYTK.TTF', name='FZYaoTi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msyhbd.ttc', name='Microsoft YaHei', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HATTEN.TTF', name='Haettenschweiler', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCK.TTF', name='Rockwell', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ERASMD.TTF', name='Eras Medium ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\mmrtextb.ttf', name='Myanmar Text', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,390:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\phagspa.ttf', name='Microsoft PhagsPa', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MTEXTRA.TTF', name='MT Extra', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_CB.TTF', name='Bodoni MT', style='normal', variant='normal', weight=700, stretch='condensed', size='scalable')) = 10.535
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LFAXI.TTF', name='Lucida Fax', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ntailub.ttf', name='Microsoft New Tai Lue', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\himalaya.ttf', name='Microsoft Himalaya', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SCHLBKI.TTF', name='Century Schoolbook', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\REFSAN.TTF', name='MS Reference Sans Serif', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbel.ttf', name='Corbel', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BKANT.TTF', name='Book Antiqua', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msjhl.ttc', name='Microsoft JhengHei', style='normal', variant='normal', weight=290, stretch='normal', size='scalable')) = 10.1545
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\AGENCYB.TTF', name='Agency FB', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STFANGSO.TTF', name='STFangsong', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ERASDEMI.TTF', name='Eras Demi ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\gadugib.ttf', name='Gadugi', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STKAITI.TTF', name='STKaiti', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ebrimabd.ttf', name='Ebrima', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,392:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HARLOWSI.TTF', name='Harlow Solid Italic', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCCB____.TTF', name='Tw Cen MT Condensed', style='normal', variant='normal', weight=700, stretch='condensed', size='scalable')) = 10.535
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CHILLER.TTF', name='Chiller', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GIGI.TTF', name='Gigi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRLNSB.TTF', name='Berlin Sans FB', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ITCBLKAD.TTF', name='Blackadder ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Deng.ttf', name='DengXian', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARIALN.TTF', name='Arial', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 6.613636363636363
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FREESCPT.TTF', name='Freestyle Script', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARIALNBI.TTF', name='Arial', style='italic', variant='normal', weight=700, stretch='condensed', size='scalable')) = 7.8986363636363635
+2026-11-25 18:17:05,393:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\lucon.ttf', name='Lucida Console', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALISTBI.TTF', name='Calisto MT', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\taile.ttf', name='Microsoft Tai Le', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRITANIC.TTF', name='Britannic Bold', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Nirmala.ttc', name='Nirmala UI', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\COLONNA.TTF', name='Colonna MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRLNSR.TTF', name='Berlin Sans FB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LTYPE.TTF', name='Lucida Sans Typewriter', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BASKVILL.TTF', name='Baskerville Old Face', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msyi.ttf', name='Microsoft Yi Baiti', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LeelaUIb.ttf', name='Leelawadee UI', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LeelUIsl.ttf', name='Leelawadee UI', style='normal', variant='normal', weight=350, stretch='normal', size='scalable')) = 10.0975
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRLNSDB.TTF', name='Berlin Sans FB Demi', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRAHV.TTF', name='Franklin Gothic Heavy', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOUDOS.TTF', name='Goudy Old Style', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILC____.TTF', name='Gill Sans MT Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,394:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CENTURY.TTF', name='Century', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ALGER.TTF', name='Algerian', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\DUBAI-REGULAR.TTF', name='Dubai', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candarai.ttf', name='Candara', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\palab.ttf', name='Palatino Linotype', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CASTELAR.TTF', name='Castellar', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\taileb.ttf', name='Microsoft Tai Le', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STENCIL.TTF', name='Stencil', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\malgunbd.ttf', name='Malgun Gothic', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARIALNB.TTF', name='Arial', style='normal', variant='normal', weight=700, stretch='condensed', size='scalable')) = 6.8986363636363635
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\wingding.ttf', name='Wingdings', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRABK.TTF', name='Franklin Gothic Book', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\comic.ttf', name='Comic Sans MS', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SIMLI.TTF', name='LiSu', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILBI___.TTF', name='Gill Sans MT', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\YuGothB.ttc', name='Yu Gothic', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,395:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCKI.TTF', name='Rockwell', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SIMYOU.TTF', name='YouYuan', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MATURASC.TTF', name='Matura MT Script Capitals', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCKEB.TTF', name='Rockwell Extra Bold', style='normal', variant='normal', weight=800, stretch='normal', size='scalable')) = 10.43
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\mmrtext.ttf', name='Myanmar Text', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Gabriola.ttf', name='Gabriola', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\NIAGSOL.TTF', name='Niagara Solid', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\georgiab.ttf', name='Georgia', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOTHIC.TTF', name='Century Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GLSNECB.TTF', name='Gill Sans MT Ext Condensed Bold', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\consolaz.ttf', name='Consolas', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ITCKRIST.TTF', name='Kristen ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\DUBAI-MEDIUM.TTF', name='Dubai', style='normal', variant='normal', weight=500, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoescb.ttf', name='Segoe Script', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\constanz.ttf', name='Constantia', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRSCRIPT.TTF', name='French Script MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibrili.ttf', name='Calibri', style='italic', variant='normal', weight=300, stretch='normal', size='scalable')) = 11.145
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\IMPRISHA.TTF', name='Imprint MT Shadow', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,396:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbelz.ttf', name='Corbel', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FELIXTI.TTF', name='Felix Titling', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\javatext.ttf', name='Javanese Text', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOOKOS.TTF', name='Bookman Old Style', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SCHLBKB.TTF', name='Century Schoolbook', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\constan.ttf', name='Constantia', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALISTI.TTF', name='Calisto MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STXIHEI.TTF', name='STXihei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\COOPBL.TTF', name='Cooper Black', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PRISTINA.TTF', name='Pristina', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candaral.ttf', name='Candara', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCMI____.TTF', name='Tw Cen MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ariblk.ttf', name='Arial', style='normal', variant='normal', weight=900, stretch='normal', size='scalable')) = 6.888636363636364
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HTOWERTI.TTF', name='High Tower Text', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cambriab.ttf', name='Cambria', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\WINGDNG3.TTF', name='Wingdings 3', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simhei.ttf', name='SimHei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALIFI.TTF', name='Californian FB', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,397:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCC____.TTF', name='Rockwell Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\AGENCYR.TTF', name='Agency FB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\JUICE___.TTF', name='Juice ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_BLAR.TTF', name='Bodoni MT', style='normal', variant='normal', weight=900, stretch='normal', size='scalable')) = 10.525
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cambriai.ttf', name='Cambria', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRADMCN.TTF', name='Franklin Gothic Demi Cond', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuii.ttf', name='Segoe UI', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ITCEDSCR.TTF', name='Edwardian Script ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\DUBAI-BOLD.TTF', name='Dubai', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\YuGothM.ttc', name='Yu Gothic', style='normal', variant='normal', weight=500, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\verdanai.ttf', name='Verdana', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 4.6863636363636365
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\comicbd.ttf', name='Comic Sans MS', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ERASBD.TTF', name='Eras Bold ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SCRIPTBL.TTF', name='Script MT Bold', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\symbol.ttf', name='Symbol', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PLAYBILL.TTF', name='Playbill', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,398:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HTOWERT.TTF', name='High Tower Text', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,398:DEBUG:findfont: Matching sans\-serif:style=normal:variant=normal:weight=normal:stretch=normal:size=10.0 to DejaVu Sans ('D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans.ttf') with score of 0.050000.
+2026-11-25 18:17:05,471:DEBUG:findfont: Matching sans\-serif:style=normal:variant=normal:weight=normal:stretch=normal:size=12.0.
+2026-11-25 18:17:05,471:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansMono-BoldOblique.ttf', name='DejaVu Sans Mono', style='oblique', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,471:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXGeneralBol.ttf', name='STIXGeneral', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,471:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXNonUniIta.ttf', name='STIXNonUnicode', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,471:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansMono-Bold.ttf', name='DejaVu Sans Mono', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,471:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizOneSymReg.ttf', name='STIXSizeOneSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,471:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansDisplay.ttf', name='DejaVu Sans Display', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,472:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmsy10.ttf', name='cmsy10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,472:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans-Bold.ttf', name='DejaVu Sans', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 0.33499999999999996
+2026-11-25 18:17:05,472:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizThreeSymReg.ttf', name='STIXSizeThreeSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,472:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXNonUniBol.ttf', name='STIXNonUnicode', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,472:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizTwoSymReg.ttf', name='STIXSizeTwoSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,472:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansMono.ttf', name='DejaVu Sans Mono', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,472:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXNonUniBolIta.ttf', name='STIXNonUnicode', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,473:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizFourSymBol.ttf', name='STIXSizeFourSym', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,473:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXGeneralBolIta.ttf', name='STIXGeneral', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,473:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmb10.ttf', name='cmb10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,473:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans-BoldOblique.ttf', name='DejaVu Sans', style='oblique', variant='normal', weight=700, stretch='normal', size='scalable')) = 1.335
+2026-11-25 18:17:05,473:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerif-BoldItalic.ttf', name='DejaVu Serif', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,473:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizFourSymReg.ttf', name='STIXSizeFourSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,473:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizOneSymBol.ttf', name='STIXSizeOneSym', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,474:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXNonUni.ttf', name='STIXNonUnicode', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,474:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmr10.ttf', name='cmr10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,474:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmss10.ttf', name='cmss10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,474:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerif.ttf', name='DejaVu Serif', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,474:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizTwoSymBol.ttf', name='STIXSizeTwoSym', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,474:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerif-Italic.ttf', name='DejaVu Serif', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,474:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmex10.ttf', name='cmex10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,474:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerif-Bold.ttf', name='DejaVu Serif', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmtt10.ttf', name='cmtt10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizFiveSymReg.ttf', name='STIXSizeFiveSym', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans.ttf', name='DejaVu Sans', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 0.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSansMono-Oblique.ttf', name='DejaVu Sans Mono', style='oblique', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXGeneralItalic.ttf', name='STIXGeneral', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\cmmi10.ttf', name='cmmi10', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSerifDisplay.ttf', name='DejaVu Serif Display', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans-Oblique.ttf', name='DejaVu Sans', style='oblique', variant='normal', weight=400, stretch='normal', size='scalable')) = 1.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXGeneral.ttf', name='STIXGeneral', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,475:DEBUG:findfont: score(FontEntry(fname='D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\STIXSizThreeSymBol.ttf', name='STIXSizeThreeSym', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GARAIT.TTF', name='Garamond', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\trebuc.ttf', name='Trebuchet MS', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ONYX.TTF', name='Onyx', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LHANDW.TTF', name='Lucida Handwriting', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\timesbd.ttf', name='Times New Roman', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candarab.ttf', name='Candara', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LSANSI.TTF', name='Lucida Sans', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LSANS.TTF', name='Lucida Sans', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\verdanaz.ttf', name='Verdana', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 4.971363636363637
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\COPRGTL.TTF', name='Copperplate Gothic Light', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FZSTK.TTF', name='FZShuTi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERI____.TTF', name='Perpetua', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoesc.ttf', name='Segoe Script', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SegUIVar.ttf', name='Segoe UI Variable', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SimsunExtG.ttf', name='SimSun-ExtG', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCCM____.TTF', name='Tw Cen MT Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\georgia.ttf', name='Georgia', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibril.ttf', name='Calibri', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOUDOSI.TTF', name='Goudy Old Style', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibrib.ttf', name='Calibri', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,476:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\micross.ttf', name='Microsoft Sans Serif', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibri.ttf', name='Calibri', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\constani.ttf', name='Constantia', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCCB___.TTF', name='Rockwell Condensed', style='normal', variant='normal', weight=700, stretch='condensed', size='scalable')) = 10.535
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRABKIT.TTF', name='Franklin Gothic Book', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuil.ttf', name='Segoe UI', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_I.TTF', name='Bodoni MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbelb.ttf', name='Corbel', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\WINGDNG2.TTF', name='Wingdings 2', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOUDYSTO.TTF', name='Goudy Stout', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LCALLIG.TTF', name='Lucida Calligraphy', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\times.ttf', name='Times New Roman', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRAMDCN.TTF', name='Franklin Gothic Medium Cond', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ntailu.ttf', name='Microsoft New Tai Lue', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoepr.ttf', name='Segoe Print', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segmdl2.ttf', name='Segoe MDL2 Assets', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILB____.TTF', name='Gill Sans MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STCAIYUN.TTF', name='STCaiyun', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LFAX.TTF', name='Lucida Fax', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_BI.TTF', name='Bodoni MT', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HARNGTON.TTF', name='Harrington', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,477:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candara.ttf', name='Candara', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbeli.ttf', name='Corbel', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRADM.TTF', name='Franklin Gothic Demi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\arial.ttf', name='Arial', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 6.413636363636363
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PARCHM.TTF', name='Parchment', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\gadugi.ttf', name='Gadugi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\consola.ttf', name='Consolas', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simkai.ttf', name='KaiTi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeui.ttf', name='Segoe UI', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cambriaz.ttf', name='Cambria', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOTHICI.TTF', name='Century Gothic', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SHOWG.TTF', name='Showcard Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRAHVIT.TTF', name='Franklin Gothic Heavy', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOOKOSBI.TTF', name='Bookman Old Style', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ANTQUAI.TTF', name='Book Antiqua', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\georgiai.ttf', name='Georgia', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BERNHC.TTF', name='Bernard MT Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_CR.TTF', name='Bodoni MT', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SansSerifCollection.ttf', name='Sans Serif Collection', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Inkfree.ttf', name='Ink Free', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msyh.ttc', name='Microsoft YaHei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,478:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguili.ttf', name='Segoe UI', style='italic', variant='normal', weight=300, stretch='normal', size='scalable')) = 11.145
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\YuGothL.ttc', name='Yu Gothic', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCB_____.TTF', name='Tw Cen MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BSSYM7.TTF', name='Bookshelf Symbol 7', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCKBI.TTF', name='Rockwell', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\REFSPCL.TTF', name='MS Reference Specialty', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STLITI.TTF', name='STLiti', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ERASLGHT.TTF', name='Eras Light ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LSANSDI.TTF', name='Lucida Sans', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRUSHSCI.TTF', name='Brush Script MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERBI___.TTF', name='Perpetua', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCKB.TTF', name='Rockwell', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguibli.ttf', name='Segoe UI', style='italic', variant='normal', weight=900, stretch='normal', size='scalable')) = 11.525
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msjh.ttc', name='Microsoft JhengHei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MOD20.TTF', name='Modern No. 20', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\courbi.ttf', name='Courier New', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOUDOSB.TTF', name='Goudy Old Style', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LBRITEI.TTF', name='Lucida Bright', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,479:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msjhbd.ttc', name='Microsoft JhengHei', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ariali.ttf', name='Arial', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 7.413636363636363
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\mingliub.ttc', name='MingLiU-ExtB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PAPYRUS.TTF', name='Papyrus', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ANTQUAB.TTF', name='Book Antiqua', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Dengl.ttf', name='DengXian', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CENSCBK.TTF', name='Century Schoolbook', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuisl.ttf', name='Segoe UI', style='normal', variant='normal', weight=350, stretch='normal', size='scalable')) = 10.0975
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msgothic.ttc', name='MS Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\webdings.ttf', name='Webdings', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\comici.ttf', name='Comic Sans MS', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibrii.ttf', name='Calibri', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\consolai.ttf', name='Consolas', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\DUBAI-LIGHT.TTF', name='Dubai', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\OUTLOOK.TTF', name='MS Outlook', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\bahnschrift.ttf', name='Bahnschrift', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ENGR.TTF', name='Engravers MT', style='normal', variant='normal', weight=500, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ebrima.ttf', name='Ebrima', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MAIAN.TTF', name='Maiandra GD', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_CI.TTF', name='Bodoni MT', style='italic', variant='normal', weight=400, stretch='condensed', size='scalable')) = 11.25
+2026-11-25 18:17:05,480:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\RAVIE.TTF', name='Ravie', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\RAGE.TTF', name='Rage Italic', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\phagspab.ttf', name='Microsoft PhagsPa', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCM_____.TTF', name='Tw Cen MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERTILI.TTF', name='Perpetua Titling MT', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\verdana.ttf', name='Verdana', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 3.6863636363636365
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOTHICBI.TTF', name='Century Gothic', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILLUBCD.TTF', name='Gill Sans Ultra Bold Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuib.ttf', name='Segoe UI', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\NIAGENG.TTF', name='Niagara Engraved', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GIL_____.TTF', name='Gill Sans MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOTHICB.TTF', name='Century Gothic', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\VIVALDII.TTF', name='Vivaldi', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\framdit.ttf', name='Franklin Gothic Medium', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALISTB.TTF', name='Calisto MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\palai.ttf', name='Palatino Linotype', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\courbd.ttf', name='Courier New', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\arialbi.ttf', name='Arial', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 7.698636363636363
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STSONG.TTF', name='STSong', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STXINWEI.TTF', name='STXinwei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LeelawUI.ttf', name='Leelawadee UI', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LSANSD.TTF', name='Lucida Sans', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\NotoSansSC-VF.ttf', name='Noto Sans SC', style='normal', variant='normal', weight=100, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,481:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\l_10646.ttf', name='Lucida Sans Unicode', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\trebucbd.ttf', name='Trebuchet MS', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARLRDBD.TTF', name='Arial Rounded MT Bold', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LFAXDI.TTF', name='Lucida Fax', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PALSCRI.TTF', name='Palace Script MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GARA.TTF', name='Garamond', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\timesi.ttf', name='Times New Roman', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LTYPEB.TTF', name='Lucida Sans Typewriter', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\trebucit.ttf', name='Trebuchet MS', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARIALNI.TTF', name='Arial', style='italic', variant='normal', weight=400, stretch='condensed', size='scalable')) = 7.613636363636363
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\consolab.ttf', name='Consolas', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\KUNSTLER.TTF', name='Kunstler Script', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msyhl.ttc', name='Microsoft YaHei', style='normal', variant='normal', weight=290, stretch='normal', size='scalable')) = 10.1545
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STZHONGS.TTF', name='STZhongsong', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BELLB.TTF', name='Bell MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simfang.ttf', name='FangSong', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PER_____.TTF', name='Perpetua', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\monbaiti.ttf', name='Mongolian Baiti', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguisbi.ttf', name='Segoe UI', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ANTQUABI.TTF', name='Book Antiqua', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\NotoSerifSC-VF.ttf', name='Noto Serif SC', style='normal', variant='normal', weight=200, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,482:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STXINGKA.TTF', name='STXingkai', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FORTE.TTF', name='Forte', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguisb.ttf', name='Segoe UI', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simsunb.ttf', name='SimSun-ExtB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCBI____.TTF', name='Tw Cen MT', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LFAXD.TTF', name='Lucida Fax', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\pala.ttf', name='Palatino Linotype', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERB____.TTF', name='Perpetua', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LBRITE.TTF', name='Lucida Bright', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\verdanab.ttf', name='Verdana', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 3.9713636363636367
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\sylfaen.ttf', name='Sylfaen', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SNAP____.TTF', name='Snap ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\VINERITC.TTF', name='Viner Hand ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALIST.TTF', name='Calisto MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MISTRAL.TTF', name='Mistral', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candaraz.ttf', name='Candara', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibriz.ttf', name='Calibri', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cour.ttf', name='Courier New', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILSANUB.TTF', name='Gill Sans Ultra Bold', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candarali.ttf', name='Candara', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_BLAI.TTF', name='Bodoni MT', style='italic', variant='normal', weight=900, stretch='normal', size='scalable')) = 11.525
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SegoeIcons.ttf', name='Segoe Fluent Icons', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_PSTC.TTF', name='Bodoni MT', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,483:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCCEB.TTF', name='Tw Cen MT Condensed Extra Bold', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MTCORSVA.TTF', name='Monotype Corsiva', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRADHITC.TTF', name='Bradley Hand ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_B.TTF', name='Bodoni MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SCHLBKBI.TTF', name='Century Schoolbook', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SitkaVF-Italic.ttf', name='Sitka', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MAGNETOB.TTF', name='Magneto', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BAUHS93.TTF', name='Bauhaus 93', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\georgiaz.ttf', name='Georgia', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LBRITED.TTF', name='Lucida Bright', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILI____.TTF', name='Gill Sans MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PERTIBD.TTF', name='Perpetua Titling MT', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOOKOSI.TTF', name='Bookman Old Style', style='italic', variant='normal', weight=300, stretch='normal', size='scalable')) = 11.145
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LATINWD.TTF', name='Wide Latin', style='normal', variant='normal', weight=400, stretch='expanded', size='scalable')) = 10.25
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TEMPSITC.TTF', name='Tempus Sans ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\timesbi.ttf', name='Times New Roman', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SitkaVF.ttf', name='Sitka', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguibl.ttf', name='Segoe UI', style='normal', variant='normal', weight=900, stretch='normal', size='scalable')) = 10.525
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STHUPO.TTF', name='STHupo', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CENTAUR.TTF', name='Centaur', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BROADW.TTF', name='Broadway', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguisym.ttf', name='Segoe UI Symbol', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,484:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\YuGothR.ttc', name='Yu Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GARABD.TTF', name='Garamond', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\OCRAEXT.TTF', name='OCR A Extended', style='normal', variant='normal', weight=400, stretch='expanded', size='scalable')) = 10.25
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simsun.ttc', name='SimSun', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbell.ttf', name='Corbel', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\comicz.ttf', name='Comic Sans MS', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FTLTLT.TTF', name='Footlight MT Light', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LBRITEDI.TTF', name='Lucida Bright', style='italic', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\trebucbi.ttf', name='Trebuchet MS', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Dengb.ttf', name='DengXian', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuiz.ttf', name='Segoe UI', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cambria.ttc', name='Cambria', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeprb.ttf', name='Segoe Print', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_CBI.TTF', name='Bodoni MT', style='italic', variant='normal', weight=700, stretch='condensed', size='scalable')) = 11.535
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOOKOSB.TTF', name='Bookman Old Style', style='normal', variant='normal', weight=600, stretch='normal', size='scalable')) = 10.24
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\tahoma.ttf', name='Tahoma', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CURLZ___.TTF', name='Curlz MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\framd.ttf', name='Franklin Gothic Medium', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,485:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\impact.ttf', name='Impact', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbelli.ttf', name='Corbel', style='italic', variant='normal', weight=300, stretch='normal', size='scalable')) = 11.145
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\malgunsl.ttf', name='Malgun Gothic', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRADMIT.TTF', name='Franklin Gothic Demi', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ELEPHNTI.TTF', name='Elephant', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\VLADIMIR.TTF', name='Vladimir Script', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\INFROMAN.TTF', name='Informal Roman', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_R.TTF', name='Bodoni MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BELLI.TTF', name='Bell MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GLECB.TTF', name='Gloucester MT Extra Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\JOKERMAN.TTF', name='Jokerman', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\palabi.ttf', name='Palatino Linotype', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BELL.TTF', name='Bell MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\POORICH.TTF', name='Poor Richard', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\constanb.ttf', name='Constantia', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguiemj.ttf', name='Segoe UI Emoji', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LTYPEO.TTF', name='Lucida Sans Typewriter', style='oblique', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\tahomabd.ttf', name='Tahoma', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\COPRGTB.TTF', name='Copperplate Gothic Bold', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\couri.ttf', name='Courier New', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\malgun.ttf', name='Malgun Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,486:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALIFR.TTF', name='Californian FB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ELEPHNT.TTF', name='Elephant', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\mvboli.ttf', name='MV Boli', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\OLDENGL.TTF', name='Old English Text MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguisli.ttf', name='Segoe UI', style='italic', variant='normal', weight=350, stretch='normal', size='scalable')) = 11.0975
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALIFB.TTF', name='Californian FB', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\seguihis.ttf', name='Segoe UI Historic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LTYPEBO.TTF', name='Lucida Sans Typewriter', style='oblique', variant='normal', weight=600, stretch='normal', size='scalable')) = 11.24
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\arialbd.ttf', name='Arial', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 6.698636363636363
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FZYTK.TTF', name='FZYaoTi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msyhbd.ttc', name='Microsoft YaHei', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HATTEN.TTF', name='Haettenschweiler', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCK.TTF', name='Rockwell', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ERASMD.TTF', name='Eras Medium ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\mmrtextb.ttf', name='Myanmar Text', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\phagspa.ttf', name='Microsoft PhagsPa', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MTEXTRA.TTF', name='MT Extra', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_CB.TTF', name='Bodoni MT', style='normal', variant='normal', weight=700, stretch='condensed', size='scalable')) = 10.535
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LFAXI.TTF', name='Lucida Fax', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ntailub.ttf', name='Microsoft New Tai Lue', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\himalaya.ttf', name='Microsoft Himalaya', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SCHLBKI.TTF', name='Century Schoolbook', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,487:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\REFSAN.TTF', name='MS Reference Sans Serif', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbel.ttf', name='Corbel', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BKANT.TTF', name='Book Antiqua', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msjhl.ttc', name='Microsoft JhengHei', style='normal', variant='normal', weight=290, stretch='normal', size='scalable')) = 10.1545
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\AGENCYB.TTF', name='Agency FB', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STFANGSO.TTF', name='STFangsong', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ERASDEMI.TTF', name='Eras Demi ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\gadugib.ttf', name='Gadugi', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STKAITI.TTF', name='STKaiti', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ebrimabd.ttf', name='Ebrima', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HARLOWSI.TTF', name='Harlow Solid Italic', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCCB____.TTF', name='Tw Cen MT Condensed', style='normal', variant='normal', weight=700, stretch='condensed', size='scalable')) = 10.535
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CHILLER.TTF', name='Chiller', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GIGI.TTF', name='Gigi', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRLNSB.TTF', name='Berlin Sans FB', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ITCBLKAD.TTF', name='Blackadder ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Deng.ttf', name='DengXian', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARIALN.TTF', name='Arial', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 6.613636363636363
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FREESCPT.TTF', name='Freestyle Script', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARIALNBI.TTF', name='Arial', style='italic', variant='normal', weight=700, stretch='condensed', size='scalable')) = 7.8986363636363635
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\lucon.ttf', name='Lucida Console', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,488:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALISTBI.TTF', name='Calisto MT', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\taile.ttf', name='Microsoft Tai Le', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRITANIC.TTF', name='Britannic Bold', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Nirmala.ttc', name='Nirmala UI', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\COLONNA.TTF', name='Colonna MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRLNSR.TTF', name='Berlin Sans FB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LTYPE.TTF', name='Lucida Sans Typewriter', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BASKVILL.TTF', name='Baskerville Old Face', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\msyi.ttf', name='Microsoft Yi Baiti', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LeelaUIb.ttf', name='Leelawadee UI', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\LeelUIsl.ttf', name='Leelawadee UI', style='normal', variant='normal', weight=350, stretch='normal', size='scalable')) = 10.0975
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BRLNSDB.TTF', name='Berlin Sans FB Demi', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRAHV.TTF', name='Franklin Gothic Heavy', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOUDOS.TTF', name='Goudy Old Style', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILC____.TTF', name='Gill Sans MT Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CENTURY.TTF', name='Century', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ALGER.TTF', name='Algerian', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\DUBAI-REGULAR.TTF', name='Dubai', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candarai.ttf', name='Candara', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\palab.ttf', name='Palatino Linotype', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CASTELAR.TTF', name='Castellar', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\taileb.ttf', name='Microsoft Tai Le', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,489:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STENCIL.TTF', name='Stencil', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\malgunbd.ttf', name='Malgun Gothic', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ARIALNB.TTF', name='Arial', style='normal', variant='normal', weight=700, stretch='condensed', size='scalable')) = 6.8986363636363635
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\wingding.ttf', name='Wingdings', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRABK.TTF', name='Franklin Gothic Book', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\comic.ttf', name='Comic Sans MS', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SIMLI.TTF', name='LiSu', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GILBI___.TTF', name='Gill Sans MT', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\YuGothB.ttc', name='Yu Gothic', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCKI.TTF', name='Rockwell', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SIMYOU.TTF', name='YouYuan', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\MATURASC.TTF', name='Matura MT Script Capitals', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCKEB.TTF', name='Rockwell Extra Bold', style='normal', variant='normal', weight=800, stretch='normal', size='scalable')) = 10.43
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\mmrtext.ttf', name='Myanmar Text', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Gabriola.ttf', name='Gabriola', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\NIAGSOL.TTF', name='Niagara Solid', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\georgiab.ttf', name='Georgia', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GOTHIC.TTF', name='Century Gothic', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\GLSNECB.TTF', name='Gill Sans MT Ext Condensed Bold', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\consolaz.ttf', name='Consolas', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ITCKRIST.TTF', name='Kristen ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\DUBAI-MEDIUM.TTF', name='Dubai', style='normal', variant='normal', weight=500, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,490:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoescb.ttf', name='Segoe Script', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\constanz.ttf', name='Constantia', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRSCRIPT.TTF', name='French Script MT', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\calibrili.ttf', name='Calibri', style='italic', variant='normal', weight=300, stretch='normal', size='scalable')) = 11.145
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\IMPRISHA.TTF', name='Imprint MT Shadow', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\corbelz.ttf', name='Corbel', style='italic', variant='normal', weight=700, stretch='normal', size='scalable')) = 11.335
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FELIXTI.TTF', name='Felix Titling', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\javatext.ttf', name='Javanese Text', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOOKOS.TTF', name='Bookman Old Style', style='normal', variant='normal', weight=300, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SCHLBKB.TTF', name='Century Schoolbook', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\constan.ttf', name='Constantia', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALISTI.TTF', name='Calisto MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\STXIHEI.TTF', name='STXihei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\COOPBL.TTF', name='Cooper Black', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PRISTINA.TTF', name='Pristina', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\Candaral.ttf', name='Candara', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\TCMI____.TTF', name='Tw Cen MT', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ariblk.ttf', name='Arial', style='normal', variant='normal', weight=900, stretch='normal', size='scalable')) = 6.888636363636364
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HTOWERTI.TTF', name='High Tower Text', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,491:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cambriab.ttf', name='Cambria', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\WINGDNG3.TTF', name='Wingdings 3', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\simhei.ttf', name='SimHei', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\CALIFI.TTF', name='Californian FB', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ROCC____.TTF', name='Rockwell Condensed', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\AGENCYR.TTF', name='Agency FB', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\JUICE___.TTF', name='Juice ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\BOD_BLAR.TTF', name='Bodoni MT', style='normal', variant='normal', weight=900, stretch='normal', size='scalable')) = 10.525
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\cambriai.ttf', name='Cambria', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\FRADMCN.TTF', name='Franklin Gothic Demi Cond', style='normal', variant='normal', weight=400, stretch='condensed', size='scalable')) = 10.25
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\segoeuii.ttf', name='Segoe UI', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 11.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ITCEDSCR.TTF', name='Edwardian Script ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\DUBAI-BOLD.TTF', name='Dubai', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\YuGothM.ttc', name='Yu Gothic', style='normal', variant='normal', weight=500, stretch='normal', size='scalable')) = 10.145
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\verdanai.ttf', name='Verdana', style='italic', variant='normal', weight=400, stretch='normal', size='scalable')) = 4.6863636363636365
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\comicbd.ttf', name='Comic Sans MS', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\ERASBD.TTF', name='Eras Bold ITC', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\SCRIPTBL.TTF', name='Script MT Bold', style='normal', variant='normal', weight=700, stretch='normal', size='scalable')) = 10.335
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\symbol.ttf', name='Symbol', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\PLAYBILL.TTF', name='Playbill', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: score(FontEntry(fname='C:\\Windows\\Fonts\\HTOWERT.TTF', name='High Tower Text', style='normal', variant='normal', weight=400, stretch='normal', size='scalable')) = 10.05
+2026-11-25 18:17:05,492:DEBUG:findfont: Matching sans\-serif:style=normal:variant=normal:weight=normal:stretch=normal:size=12.0 to DejaVu Sans ('D:\\Py\\anaconda\\envs\\mpo\\Lib\\site-packages\\matplotlib\\mpl-data\\fonts\\ttf\\DejaVuSans.ttf') with score of 0.050000.
+2026-11-25 18:17:05,919:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 2/30 started
+2026-11-25 18:21:30,421:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 2/30 | Train loss 0.569223 | Samples 15632 | LR 0.001
+2026-11-25 18:22:06,556:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 20.354%
+   MAE=0.2900, RMSE=0.3621, CCC=0.0254
+   over-threshold error: mean=0.251, std=0.202
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 23.451%
+   MAE=0.2275, RMSE=0.2758, CCC=-0.0732
+   over-threshold error: mean=0.182, std=0.137
+---------
+
+2026-11-25 18:22:06,556:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 2 validation | Loss: 0.605012 | Acc(<0.1) V/A: 20.354% / 23.451% | CCC V/A: 0.0254 / -0.0732 | Mean CCC: -0.0239
+2026-11-25 18:22:07,316:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 3/30 started
+2026-11-25 18:25:15,259:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 3/30 | Train loss 0.552309 | Samples 15632 | LR 0.001
+2026-11-25 18:25:29,858:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 16.814%
+   MAE=0.3080, RMSE=0.3720, CCC=0.1424
+   over-threshold error: mean=0.260, std=0.189
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 26.106%
+   MAE=0.2444, RMSE=0.3034, CCC=-0.0006
+   over-threshold error: mean=0.213, std=0.159
+---------
+
+2026-11-25 18:25:29,858:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 3 validation | Loss: 0.622848 | Acc(<0.1) V/A: 16.814% / 26.106% | CCC V/A: 0.1424 / -0.0006 | Mean CCC: 0.0709
+2026-11-25 18:25:29,886:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0: saved snapshot -> E:\py\emo\results\task5_cnn_3d\snapshots\Task5_Exp2_3D_d5_s1_cuda0\Task5_Exp2_3D_d5_s1_cuda0_best.model
+2026-11-25 18:25:30,620:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 4/30 started
+2026-11-25 18:28:48,873:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 4/30 | Train loss 0.551048 | Samples 15632 | LR 0.001
+2026-11-25 18:29:02,198:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 19.469%
+   MAE=0.3070, RMSE=0.3922, CCC=0.0357
+   over-threshold error: mean=0.268, std=0.234
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 15.929%
+   MAE=0.3685, RMSE=0.4407, CCC=0.0046
+   over-threshold error: mean=0.329, std=0.216
+---------
+
+2026-11-25 18:29:02,199:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 4 validation | Loss: 0.681384 | Acc(<0.1) V/A: 19.469% / 15.929% | CCC V/A: 0.0357 / 0.0046 | Mean CCC: 0.0202
+2026-11-25 18:29:02,554:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 5/30 started
+2026-11-25 18:31:35,976:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 5/30 | Train loss 0.564928 | Samples 15632 | LR 0.001
+2026-11-25 18:31:46,108:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 19.027%
+   MAE=0.2923, RMSE=0.3651, CCC=0.0717
+   over-threshold error: mean=0.249, std=0.205
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 26.549%
+   MAE=0.2036, RMSE=0.2464, CCC=0.0045
+   over-threshold error: mean=0.163, std=0.113
+---------
+
+2026-11-25 18:31:46,108:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 5 validation | Loss: 0.606414 | Acc(<0.1) V/A: 19.027% / 26.549% | CCC V/A: 0.0717 / 0.0045 | Mean CCC: 0.0381
+2026-11-25 18:31:46,571:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 6/30 started
+2026-11-25 18:34:26,792:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 6/30 | Train loss 0.544963 | Samples 15632 | LR 0.001
+2026-11-25 18:34:37,533:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 19.027%
+   MAE=0.3311, RMSE=0.4104, CCC=0.0112
+   over-threshold error: mean=0.297, std=0.223
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 29.646%
+   MAE=0.2176, RMSE=0.2656, CCC=0.0372
+   over-threshold error: mean=0.189, std=0.123
+---------
+
+2026-11-25 18:34:37,533:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 6 validation | Loss: 0.623693 | Acc(<0.1) V/A: 19.027% / 29.646% | CCC V/A: 0.0112 / 0.0372 | Mean CCC: 0.0242
+2026-11-25 18:34:37,924:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 7/30 started
+2026-11-25 18:37:07,708:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 7/30 | Train loss 0.543523 | Samples 15632 | LR 0.001
+2026-11-25 18:37:17,369:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 16.814%
+   MAE=0.3028, RMSE=0.3794, CCC=0.0794
+   over-threshold error: mean=0.255, std=0.216
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 26.106%
+   MAE=0.2394, RMSE=0.2923, CCC=0.0368
+   over-threshold error: mean=0.205, std=0.145
+---------
+
+2026-11-25 18:37:17,370:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 7 validation | Loss: 0.628918 | Acc(<0.1) V/A: 16.814% / 26.106% | CCC V/A: 0.0794 / 0.0368 | Mean CCC: 0.0581
+2026-11-25 18:37:17,771:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 8/30 started
+2026-11-25 18:40:16,631:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 8/30 | Train loss 0.544450 | Samples 15632 | LR 0.001
+2026-11-25 18:40:26,424:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 21.681%
+   MAE=0.2811, RMSE=0.3533, CCC=0.0550
+   over-threshold error: mean=0.247, std=0.196
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 26.549%
+   MAE=0.2074, RMSE=0.2470, CCC=-0.0806
+   over-threshold error: mean=0.165, std=0.109
+---------
+
+2026-11-25 18:40:26,424:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 8 validation | Loss: 0.595038 | Acc(<0.1) V/A: 21.681% / 26.549% | CCC V/A: 0.0550 / -0.0806 | Mean CCC: -0.0128
+2026-11-25 18:40:26,825:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 9/30 started
+2026-11-25 18:43:21,917:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 9/30 | Train loss 0.544802 | Samples 15632 | LR 0.001
+2026-11-25 18:43:32,718:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 23.894%
+   MAE=0.2762, RMSE=0.3540, CCC=0.0590
+   over-threshold error: mean=0.248, std=0.206
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 24.779%
+   MAE=0.2057, RMSE=0.2476, CCC=0.0961
+   over-threshold error: mean=0.157, std=0.120
+---------
+
+2026-11-25 18:43:32,718:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 9 validation | Loss: 0.591038 | Acc(<0.1) V/A: 23.894% / 24.779% | CCC V/A: 0.0590 / 0.0961 | Mean CCC: 0.0776
+2026-11-25 18:43:32,737:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0: saved snapshot -> E:\py\emo\results\task5_cnn_3d\snapshots\Task5_Exp2_3D_d5_s1_cuda0\Task5_Exp2_3D_d5_s1_cuda0_best.model
+2026-11-25 18:43:33,142:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 10/30 started
+2026-11-25 18:46:17,514:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 10/30 | Train loss 0.546452 | Samples 15632 | LR 0.001
+2026-11-25 18:46:27,669:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 20.796%
+   MAE=0.2973, RMSE=0.3707, CCC=0.0845
+   over-threshold error: mean=0.262, std=0.204
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 21.239%
+   MAE=0.2405, RMSE=0.2864, CCC=0.0430
+   over-threshold error: mean=0.191, std=0.136
+---------
+
+2026-11-25 18:46:27,669:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 10 validation | Loss: 0.619683 | Acc(<0.1) V/A: 20.796% / 21.239% | CCC V/A: 0.0845 / 0.0430 | Mean CCC: 0.0638
+2026-11-25 18:46:28,042:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 11/30 started
+2026-11-25 18:49:11,813:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 11/30 | Train loss 0.560056 | Samples 15632 | LR 0.001
+2026-11-25 18:49:21,238:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 25.221%
+   MAE=0.3220, RMSE=0.4094, CCC=0.0176
+   over-threshold error: mean=0.314, std=0.228
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 23.894%
+   MAE=0.2303, RMSE=0.2817, CCC=0.0075
+   over-threshold error: mean=0.187, std=0.144
+---------
+
+2026-11-25 18:49:21,238:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 11 validation | Loss: 0.604399 | Acc(<0.1) V/A: 25.221% / 23.894% | CCC V/A: 0.0176 / 0.0075 | Mean CCC: 0.0125
+2026-11-25 18:49:21,624:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 12/30 started
+2026-11-25 18:52:00,025:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 12/30 | Train loss 0.552940 | Samples 15632 | LR 0.001
+2026-11-25 18:52:09,170:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 26.106%
+   MAE=0.2689, RMSE=0.3427, CCC=0.0623
+   over-threshold error: mean=0.248, std=0.192
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 27.876%
+   MAE=0.2017, RMSE=0.2380, CCC=0.0101
+   over-threshold error: mean=0.159, std=0.099
+---------
+
+2026-11-25 18:52:09,170:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 12 validation | Loss: 0.569206 | Acc(<0.1) V/A: 26.106% / 27.876% | CCC V/A: 0.0623 / 0.0101 | Mean CCC: 0.0362
+2026-11-25 18:52:09,568:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 13/30 started
+2026-11-25 18:54:49,526:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 13/30 | Train loss 0.555244 | Samples 15632 | LR 0.001
+2026-11-25 18:54:58,691:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 19.469%
+   MAE=0.2938, RMSE=0.3724, CCC=0.0431
+   over-threshold error: mean=0.255, std=0.213
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 30.088%
+   MAE=0.2289, RMSE=0.2797, CCC=-0.0490
+   over-threshold error: mean=0.205, std=0.132
+---------
+
+2026-11-25 18:54:58,691:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 13 validation | Loss: 0.614948 | Acc(<0.1) V/A: 19.469% / 30.088% | CCC V/A: 0.0431 / -0.0490 | Mean CCC: -0.0029
+2026-11-25 18:54:59,088:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 14/30 started
+2026-11-25 18:57:34,657:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 14/30 | Train loss 0.537231 | Samples 15632 | LR 0.001
+2026-11-25 18:57:44,046:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 18.584%
+   MAE=0.3231, RMSE=0.4175, CCC=0.0585
+   over-threshold error: mean=0.285, std=0.255
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 22.124%
+   MAE=0.2690, RMSE=0.3406, CCC=0.0056
+   over-threshold error: mean=0.231, std=0.196
+---------
+
+2026-11-25 18:57:44,046:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 14 validation | Loss: 0.641340 | Acc(<0.1) V/A: 18.584% / 22.124% | CCC V/A: 0.0585 / 0.0056 | Mean CCC: 0.0321
+2026-11-25 18:57:44,693:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 15/30 started
+2026-11-25 19:00:24,905:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 15/30 | Train loss 0.536526 | Samples 15632 | LR 0.001
+2026-11-25 19:00:35,420:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 21.681%
+   MAE=0.2855, RMSE=0.3645, CCC=0.0464
+   over-threshold error: mean=0.251, std=0.214
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 21.239%
+   MAE=0.2553, RMSE=0.3107, CCC=-0.0163
+   over-threshold error: mean=0.210, std=0.159
+---------
+
+2026-11-25 19:00:35,421:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 15 validation | Loss: 0.606723 | Acc(<0.1) V/A: 21.681% / 21.239% | CCC V/A: 0.0464 / -0.0163 | Mean CCC: 0.0151
+2026-11-25 19:00:35,875:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 16/30 started
+2026-11-25 19:03:16,166:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 16/30 | Train loss 0.545982 | Samples 15632 | LR 0.001
+2026-11-25 19:03:25,984:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 18.584%
+   MAE=0.2951, RMSE=0.3699, CCC=0.0895
+   over-threshold error: mean=0.250, std=0.212
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 29.204%
+   MAE=0.2129, RMSE=0.2612, CCC=0.0199
+   over-threshold error: mean=0.183, std=0.124
+---------
+
+2026-11-25 19:03:25,984:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 16 validation | Loss: 0.595249 | Acc(<0.1) V/A: 18.584% / 29.204% | CCC V/A: 0.0895 / 0.0199 | Mean CCC: 0.0547
+2026-11-25 19:03:26,384:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 17/30 started
+2026-11-25 19:06:01,710:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 17/30 | Train loss 0.540426 | Samples 15632 | LR 0.0002
+2026-11-25 19:06:10,773:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 21.681%
+   MAE=0.2846, RMSE=0.3665, CCC=0.0814
+   over-threshold error: mean=0.254, std=0.214
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 24.336%
+   MAE=0.2487, RMSE=0.3057, CCC=0.0019
+   over-threshold error: mean=0.211, std=0.159
+---------
+
+2026-11-25 19:06:10,773:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 17 validation | Loss: 0.599236 | Acc(<0.1) V/A: 21.681% / 24.336% | CCC V/A: 0.0814 / 0.0019 | Mean CCC: 0.0416
+2026-11-25 19:06:11,157:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 18/30 started
+2026-11-25 19:09:08,355:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 18/30 | Train loss 0.520040 | Samples 15632 | LR 0.0002
+2026-11-25 19:09:17,549:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 22.566%
+   MAE=0.2706, RMSE=0.3462, CCC=0.0626
+   over-threshold error: mean=0.237, std=0.201
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 25.664%
+   MAE=0.2106, RMSE=0.2496, CCC=-0.0010
+   over-threshold error: mean=0.163, std=0.114
+---------
+
+2026-11-25 19:09:17,549:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 18 validation | Loss: 0.572066 | Acc(<0.1) V/A: 22.566% / 25.664% | CCC V/A: 0.0626 / -0.0010 | Mean CCC: 0.0308
+2026-11-25 19:09:17,937:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 19/30 started
+2026-11-25 19:12:37,090:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 19/30 | Train loss 0.541502 | Samples 15632 | LR 0.0002
+2026-11-25 19:12:51,426:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 19.469%
+   MAE=0.3157, RMSE=0.3985, CCC=0.0064
+   over-threshold error: mean=0.280, std=0.228
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 27.434%
+   MAE=0.2364, RMSE=0.2963, CCC=-0.0156
+   over-threshold error: mean=0.207, std=0.160
+---------
+
+2026-11-25 19:12:51,426:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 19 validation | Loss: 0.632115 | Acc(<0.1) V/A: 19.469% / 27.434% | CCC V/A: 0.0064 / -0.0156 | Mean CCC: -0.0046
+2026-11-25 19:12:51,831:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 20/30 started
+2026-11-25 19:15:35,726:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 20/30 | Train loss 0.528723 | Samples 15632 | LR 0.0002
+2026-11-25 19:15:46,313:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 20.796%
+   MAE=0.3108, RMSE=0.3970, CCC=0.0315
+   over-threshold error: mean=0.280, std=0.232
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 22.124%
+   MAE=0.2570, RMSE=0.3187, CCC=-0.0093
+   over-threshold error: mean=0.215, std=0.174
+---------
+
+2026-11-25 19:15:46,313:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 20 validation | Loss: 0.628775 | Acc(<0.1) V/A: 20.796% / 22.124% | CCC V/A: 0.0315 / -0.0093 | Mean CCC: 0.0111
+2026-11-25 19:15:46,793:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 21/30 started
+2026-11-25 19:18:51,446:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 21/30 | Train loss 0.526945 | Samples 15632 | LR 0.0002
+2026-11-25 19:19:05,703:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 23.451%
+   MAE=0.2859, RMSE=0.3720, CCC=0.0449
+   over-threshold error: mean=0.260, std=0.225
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 29.204%
+   MAE=0.2385, RMSE=0.2923, CCC=0.0024
+   over-threshold error: mean=0.216, std=0.139
+---------
+
+2026-11-25 19:19:05,703:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 21 validation | Loss: 0.593183 | Acc(<0.1) V/A: 23.451% / 29.204% | CCC V/A: 0.0449 / 0.0024 | Mean CCC: 0.0236
+2026-11-25 19:19:06,426:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 22/30 started
+2026-11-25 19:22:26,946:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 22/30 | Train loss 0.525800 | Samples 15632 | LR 0.0002
+2026-11-25 19:22:41,086:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 22.566%
+   MAE=0.3028, RMSE=0.3895, CCC=0.0295
+   over-threshold error: mean=0.278, std=0.228
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 28.319%
+   MAE=0.2381, RMSE=0.2954, CCC=0.0126
+   over-threshold error: mean=0.212, std=0.151
+---------
+
+2026-11-25 19:22:41,087:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 22 validation | Loss: 0.608487 | Acc(<0.1) V/A: 22.566% / 28.319% | CCC V/A: 0.0295 / 0.0126 | Mean CCC: 0.0210
+2026-11-25 19:22:41,759:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 23/30 started
+2026-11-25 19:25:32,459:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 23/30 | Train loss 0.522840 | Samples 15632 | LR 0.0002
+2026-11-25 19:25:45,930:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 22.566%
+   MAE=0.2990, RMSE=0.3827, CCC=0.0173
+   over-threshold error: mean=0.272, std=0.223
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 23.894%
+   MAE=0.2571, RMSE=0.3187, CCC=0.0021
+   over-threshold error: mean=0.221, std=0.170
+---------
+
+2026-11-25 19:25:45,930:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 23 validation | Loss: 0.610232 | Acc(<0.1) V/A: 22.566% / 23.894% | CCC V/A: 0.0173 / 0.0021 | Mean CCC: 0.0097
+2026-11-25 19:25:46,568:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 24/30 started
+2026-11-25 19:28:48,327:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 24/30 | Train loss 0.527888 | Samples 15632 | LR 0.0002
+2026-11-25 19:29:02,070:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 20.796%
+   MAE=0.3009, RMSE=0.3833, CCC=0.0240
+   over-threshold error: mean=0.266, std=0.224
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 26.991%
+   MAE=0.2493, RMSE=0.3073, CCC=0.0062
+   over-threshold error: mean=0.223, std=0.153
+---------
+
+2026-11-25 19:29:02,070:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 24 validation | Loss: 0.606174 | Acc(<0.1) V/A: 20.796% / 26.991% | CCC V/A: 0.0240 / 0.0062 | Mean CCC: 0.0151
+2026-11-25 19:29:02,729:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 25/30 started
+2026-11-25 19:31:58,085:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 25/30 | Train loss 0.520079 | Samples 15632 | LR 4e-05
+2026-11-25 19:32:09,512:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 22.124%
+   MAE=0.2988, RMSE=0.3830, CCC=0.0411
+   over-threshold error: mean=0.268, std=0.227
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 24.779%
+   MAE=0.2548, RMSE=0.3131, CCC=0.0110
+   over-threshold error: mean=0.221, std=0.162
+---------
+
+2026-11-25 19:32:09,513:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 25 validation | Loss: 0.607048 | Acc(<0.1) V/A: 22.124% / 24.779% | CCC V/A: 0.0411 / 0.0110 | Mean CCC: 0.0261
+2026-11-25 19:32:10,219:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 26/30 started
+2026-11-25 19:34:54,303:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 26/30 | Train loss 0.521823 | Samples 15632 | LR 4e-05
+2026-11-25 19:35:04,147:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 24.336%
+   MAE=0.2944, RMSE=0.3794, CCC=0.0560
+   over-threshold error: mean=0.272, std=0.225
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 24.779%
+   MAE=0.2480, RMSE=0.3056, CCC=0.0158
+   over-threshold error: mean=0.212, std=0.160
+---------
+
+2026-11-25 19:35:04,147:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 26 validation | Loss: 0.600207 | Acc(<0.1) V/A: 24.336% / 24.779% | CCC V/A: 0.0560 / 0.0158 | Mean CCC: 0.0359
+2026-11-25 19:35:04,586:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 27/30 started
+2026-11-25 19:37:40,613:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 27/30 | Train loss 0.514133 | Samples 15632 | LR 4e-05
+2026-11-25 19:37:49,910:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 20.796%
+   MAE=0.3094, RMSE=0.3984, CCC=0.0270
+   over-threshold error: mean=0.279, std=0.237
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 22.124%
+   MAE=0.2453, RMSE=0.3024, CCC=0.0122
+   over-threshold error: mean=0.201, std=0.161
+---------
+
+2026-11-25 19:37:49,910:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 27 validation | Loss: 0.614752 | Acc(<0.1) V/A: 20.796% / 22.124% | CCC V/A: 0.0270 / 0.0122 | Mean CCC: 0.0196
+2026-11-25 19:37:50,323:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 28/30 started
+2026-11-25 19:40:15,110:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 28/30 | Train loss 0.518899 | Samples 15632 | LR 4e-05
+2026-11-25 19:40:24,327:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 22.124%
+   MAE=0.2979, RMSE=0.3833, CCC=0.0392
+   over-threshold error: mean=0.270, std=0.227
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 22.124%
+   MAE=0.2427, RMSE=0.2980, CCC=0.0046
+   over-threshold error: mean=0.198, std=0.156
+---------
+
+2026-11-25 19:40:24,327:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 28 validation | Loss: 0.605000 | Acc(<0.1) V/A: 22.124% / 22.124% | CCC V/A: 0.0392 / 0.0046 | Mean CCC: 0.0219
+2026-11-25 19:40:24,758:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 29/30 started
+2026-11-25 19:42:56,801:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 29/30 | Train loss 0.524625 | Samples 15632 | LR 4e-05
+2026-11-25 19:43:05,831:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 22.124%
+   MAE=0.2997, RMSE=0.3833, CCC=0.0196
+   over-threshold error: mean=0.271, std=0.224
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 28.319%
+   MAE=0.2322, RMSE=0.2882, CCC=0.0154
+   over-threshold error: mean=0.207, std=0.144
+---------
+
+2026-11-25 19:43:05,831:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 29 validation | Loss: 0.599284 | Acc(<0.1) V/A: 22.124% / 28.319% | CCC V/A: 0.0196 / 0.0154 | Mean CCC: 0.0175
+2026-11-25 19:43:06,462:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 30/30 started
+2026-11-25 19:45:44,042:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 30/30 | Train loss 0.522755 | Samples 15632 | LR 4e-05
+2026-11-25 19:45:53,242:INFO:
+Valence (by clips 3D, N=226):
+   accuracy (<0.1): 24.336%
+   MAE=0.2747, RMSE=0.3565, CCC=0.0660
+   over-threshold error: mean=0.246, std=0.216
+Arousal (by clips 3D, N=226):
+   accuracy (<0.1): 31.416%
+   MAE=0.2133, RMSE=0.2622, CCC=0.1035
+   over-threshold error: mean=0.188, std=0.125
+---------
+
+2026-11-25 19:45:53,243:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0 | Epoch 30 validation | Loss: 0.565928 | Acc(<0.1) V/A: 24.336% / 31.416% | CCC V/A: 0.0660 / 0.1035 | Mean CCC: 0.0847
+2026-11-25 19:45:53,264:CRITICAL:Task5_Exp2_3D_d5_s1_cuda0: saved snapshot -> E:\py\emo\results\task5_cnn_3d\snapshots\Task5_Exp2_3D_d5_s1_cuda0\Task5_Exp2_3D_d5_s1_cuda0_best.model

@@ -1,0 +1,41 @@
+{
+  "python": "Python 3.10 (original runs: xu1, revised tasks 2 and 6: py10)",
+  "started": "2026-11-25T12:15:06+07:00",
+  "tasks": {
+    "1": {
+      "status": "complete",
+      "updated": "2026-11-25T18:17:56+07:00",
+      "log": "results\\run_logs\\task1.log"
+    },
+    "2": {
+      "status": "complete",
+      "updated": "2026-12-16T14:49:02+08:00",
+      "log": "results/run_logs/task2.log"
+    },
+    "3": {
+      "status": "complete",
+      "updated": "2026-11-25T18:18:43+07:00",
+      "log": "results\\run_logs\\task3.log"
+    },
+    "4": {
+      "status": "complete",
+      "updated": "2026-11-25T18:18:02+07:00",
+      "log": "results/task4_resnet18/Task4_ResNet18_NoAug_cuda0.log"
+    },
+    "5": {
+      "status": "complete",
+      "updated": "2026-11-25T21:26:58+07:00",
+      "log": "results/task5_cnn_3d/Task5_Exp2_3D_d5_s1_cuda0.log"
+    },
+    "6": {
+      "status": "complete",
+      "updated": "2026-12-16T21:20:28+08:00",
+      "log": "results/task6_audio_cnn/retrained/mean_var_1234/history.csv",
+      "other_logs": [
+        "results/task6_audio_cnn/retrained/mean_var_2025/history.csv",
+        "results/task6_audio_cnn/retrained/mean_var_3407/history.csv"
+      ]
+    }
+  },
+  "scope": "required"
+}

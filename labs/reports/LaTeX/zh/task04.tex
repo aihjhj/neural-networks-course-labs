@@ -1,0 +1,289 @@
+\taskchapter{用于情绪回归的 ResNet18 网络}\label{task4}
+
+\noindent 人脸图像水平翻转的影响\par
+
+\nonumbersection{引言}
+
+情绪状态用两个连续坐标表示。效价（valence）表示情绪的正负倾向，唤醒度（arousal）表示激活程度。本实验用 ResNet18 卷积网络根据单帧人脸同时估计这两个坐标。片段预测为各帧预测的平均值。
+
+为考察水平翻转对回归结果的影响，两组 ResNet18 均从 ImageNet 预训练权重开始，以均方误差（MSE）为训练目标。只有第二组在训练时随机水平翻转图像。
+
+\section{实验目的与数据特征}
+
+\subsection{问题定义}
+
+实验旨在改造 ResNet18 以进行双坐标回归，并检验水平翻转的影响。翻转会改变局部细节在图像中的左右位置。同一帧及其翻转版本使用相同的效价和唤醒度标注。两组均在原始帧上进行确定性评估。
+
+在课程验证集上，无增强组和翻转组的片段级平均 CCC 分别为 0.3500 和 0.3556。下文分别考察帧级与片段级结果。
+
+\subsection{OMG 数据划分与帧采样}
+
+使用 OMG-Emotion [2] 的人脸图像和连续目标值。解析器按片段分组标注记录。每个片段均匀采样，最多 32 帧。各划分在每轮始终使用这组帧。
+
+OMG 的 1~954 个训练片段与 226 个验证片段没有重复标识。两个集合共有 14 个源视频，涉及 125 个验证片段，其中两对片段的时间区间重叠。其余 101 个验证片段来自训练未见的源视频。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{最终数据规模}\label{t4-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.56\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.48\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{划分} & \textbf{片段数} & \textbf{原始帧数} & \textbf{使用帧数} \\
+\midrule
+训练 & 1~954 & 355~135 & 每轮 62~062 \\
+课程验证 & 226 & 42~956 & 每次验证 7~211 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+对每个片段的入选帧预测取均值，再计算 CCC。这样不同长度的片段具有相同权重。
+
+\section{研究方法}
+
+\subsection{残差架构与输入}
+
+彩色帧转换为 RGB，调整为 128 $\times$ 128。按通道减去 ImageNet 在 0–255 强度范围内的均值 123.675、116.28 和 103.53，再分别乘以 0.01712475、0.017507 和 0.01742919。
+
+ResNet18 [4] 的四个阶段各有两个残差块。块内两次 3 $\times$ 3 卷积形成残差 F(x)，与输入相加。维数改变时，改为与输入的投影 S(x) 相加。随后使用 ReLU。
+
+\[
+y = \operatorname{ReLU}\bigl(F(x)+S(x)\bigr)
+\]
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{主要张量的形状}\label{t4-2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{阶段} & \textbf{张量形状（省略批次维）} & \textbf{处理} \\
+\midrule
+输入 & 3 $\times$ 128 $\times$ 128 & 归一化后的 RGB \\
+初始卷积与最大池化 & 64 $\times$ 32 $\times$ 32 & 7 $\times$ 7 卷积核，降低空间分辨率 \\
+第 1、2 阶段 & 64 $\times$ 32 $\times$ 32 $\to$ 128 $\times$ 16 $\times$ 16 & 残差块 \\
+第 3、4 阶段 & 256 $\times$ 8 $\times$ 8 $\to$ 512 $\times$ 4 $\times$ 4 & 提取更深层特征 \\
+全局平均池化与回归头 & 512 $\to$ 2 & Dropout 0.3 和线性输出 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\subsection{对照设置与损失函数}
+
+从 TorchVision 加载 ResNet18 预训练权重。分类头换为 Dropout 层与 512 $\to$ 2 的线性变换。输出直接给出两个坐标，无需 softmax。优化器更新全网参数，两组模型各有 11~177~538 个可训练参数。
+
+使用 Adam，学习率 0.0002，权重衰减 0.0001，训练批大小为 32。MultiStepLR 在第 16、24 轮将学习率降至原来的五分之一。翻转组每个训练帧的翻转概率为 0.5。随机种子为 1234。
+
+\[
+\operatorname{MSE} = \frac{\sum_i[(v_i-\hat v_i)^2+(a_i-\hat a_i)^2]}{2N}
+\]
+
+\subsection{训练轮次与评价标准}
+
+一轮完整训练覆盖全部 62~062 帧，共 1~940 批。每轮结束后验证一次。选择片段级平均 CCC 最高的模型。CCC 相同时，选验证损失较低的模型。
+
+预测与标注的一致性用 Lin 的一致性相关系数（CCC）[3] 衡量。它同时考虑协方差、均值差和波动尺度。平均 CCC 为效价与唤醒度两个系数的算术平均。
+
+\[
+\operatorname{CCC}(y,\hat y) = \frac{2\operatorname{cov}(y,\hat y)}{\operatorname{var}(y)+\operatorname{var}(\hat y)+(\mu_y-\mu_{\hat y})^2}
+\]
+
+MAE 衡量误差的平均绝对值，RMSE 对较大偏差更敏感。阈值准确率为绝对误差严格小于 0.1 的样本比例，分别在帧级与片段级统计，并分别报告效价与唤醒度。
+
+\section{实现}
+
+\subsection{image\_\allowbreak{}processor.py 的读取与裁剪}
+
+TorchImageProcessor 使用 OpenCV 读取 BGR 图像，将颜色通道转换为 RGB，再通过双线性插值调整图像大小。中心裁剪的左上角位置由原图与目标区域的尺寸差决定。
+
+\begin{exhibit}
+\codecaption{TorchImageProcessor 的中心裁剪}\label{c4-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+top = (h - target_size) // 2
+left = (w - target_size) // 2
+image = image[top : top + target_size, left : left + target_size]
+\end{Verbatim}
+\end{exhibit}
+
+两次正式训练中，缩放尺寸和 crop\_\allowbreak{}size 均为 128，pad 为 0，中心裁剪关闭，因此保留整张 128 $\times$ 128 图像。仅第二组在训练时按 0.5 的概率水平翻转。
+
+\subsection{中心裁剪与水平翻转的组合}
+
+从 $128\times128$ 的图像中裁取中心 $96\times96$ 区域，行、列下标均为 16 至 111。水平翻转将列顺序反转。均值为零、缩放系数为一时，得到的 $3\times96\times96$ 浮点张量与直接选取并逆序排列的像素逐项一致。
+
+\subsection{回归头与对照条件}
+
+全局平均池化后，回归头将 512 维特征映射为两个连续值。片段级预测对两个输出分别取帧均值。
+
+\begin{exhibit}
+\codecaption{models/pretrained\_\allowbreak{}net.py 中的回归头初始化}\label{c4-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+from torchvision.models import ResNet18_Weights, resnet18
+
+weights = ResNet18_Weights.DEFAULT if use_pretrained else None
+self.net = resnet18(weights=weights)
+self.net.fc = nn.Sequential(
+    nn.Dropout(p=0.3),
+    nn.Linear(self.net.fc.in_features, num_classes),
+)
+\end{Verbatim}
+\end{exhibit}
+
+两个实验采用相同的初始权重、优化器超参数、学习率调度、批大小与训练轮数。训练图像的处理仅在是否启用水平翻转上有所不同，验证时采用相同的预处理。
+
+\section{结果与讨论}
+
+\subsection{训练曲线与最佳权重}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task04-01.png}
+\captionof{figure}{两种 ResNet18 配置的损失和验证 CCC。两图横轴均为训练轮次。左图纵轴为损失，实线对应验证，虚线对应训练。右图纵轴为平均 CCC，圆点标记所选轮次。蓝色为无增强，橙色为水平翻转。}\label{f4-1}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{所选模型在课程验证集上的回归结果}\label{t4-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.12\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.7\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{组别} & \textbf{轮次} & \textbf{效价 CCC} & \textbf{唤醒度 CCC} & \textbf{平均 CCC} & \textbf{效价 MAE} & \textbf{唤醒度 MAE} \\
+\midrule
+无增强 & 16 & 0.3728 & 0.3271 & 0.3500 & 0.2580 & 0.1796 \\
+水平翻转 & 11 & 0.3732 & 0.3379 & 0.3556 & 0.2598 & 0.1714 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{片段级 RMSE、损失与阈值准确率}\label{t4-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.05\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.7\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{组别} & \textbf{损失} & \textbf{效价 RMSE} & \textbf{唤醒度 RMSE} & \textbf{效价准确率\%} & \textbf{唤醒度准确率\%} & \textbf{第 30 轮 CCC} \\
+\midrule
+无增强 & 0.0908 & 0.3351 & 0.2155 & 24.336 & 29.204 & 0.3157 \\
+水平翻转 & 0.0863 & 0.3339 & 0.2087 & 23.894 & 35.398 & 0.3356 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+无增强组在第 16 轮取得最佳权重，翻转组在第 11 轮取得。翻转组比基线组的平均 CCC 高 0.0056。
+
+\subsection{帧级结果与诊断}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task04-02.png}
+\captionof{figure}{两种模型在 226 个验证片段上的预测。横轴为标注，纵轴为预测。上排无增强，下排水平翻转。左列为效价（Valence），右列为唤醒度（Arousal）。}\label{f4-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{帧级 CCC 与训练未见的源视频片段上的 CCC}\label{t4-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.92\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.92\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{组别} & \textbf{帧级效价 CCC} & \textbf{帧级唤醒度 CCC} & \textbf{101 个片段的平均 CCC} \\
+\midrule
+无增强 & 0.3415 & 0.3023 & 0.1638 \\
+水平翻转 & 0.3480 & 0.3191 & 0.2897 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+图中的直线对应预测等于真实值的情况。点的离散程度及其相对直线的位置补充了汇总指标。诊断子集包含来自训练未见源视频的 101 个片段，用于考察结果对验证集构成的敏感性。
+
+翻转组与基线组的平均 CCC 差值在此子集上为 0.1259，在完整验证集上为 0.0056。解释子集结果时，应考虑片段构成的差异和较小的样本量。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{两种配置在 7~211 个验证帧上的指标}\label{t4-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.05\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{组别} & \textbf{效价 MAE} & \textbf{唤醒度 MAE} & \textbf{效价 RMSE} & \textbf{唤醒度 RMSE} & \textbf{效价准确率\%} & \textbf{唤醒度准确率\%} \\
+\midrule
+无增强 & 0.2763 & 0.1866 & 0.3603 & 0.2275 & 24.463 & 30.412 \\
+水平翻转 & 0.2751 & 0.1781 & 0.3540 & 0.2176 & 23.658 & 32.312 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+阈值准确率为绝对误差严格小于 0.1 的帧数占比。
+
+\subsection{水平翻转前后的配对比较}
+
+先对同一片段的帧预测取均值，再在相同的 226 个 OMG 验证片段上比较两套模型。对每个目标、每个片段分别计算绝对误差，比较加入翻转前后的误差。误差差值不超过 $10^{-6}$ 时视作持平。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{水平翻转前后绝对误差的变化}\label{t4-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.65\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{目标} & \textbf{翻转后改善} & \textbf{翻转后变差} & \textbf{MAE 无／有} & \textbf{CCC 无／有} \\
+\midrule
+效价 & 113 & 113 & 0.2580 / 0.2598 & 0.3728 / 0.3732 \\
+唤醒度 & 128 & 98 & 0.1796 / 0.1714 & 0.3271 / 0.3379 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+唤醒度的 MAE 与 RMSE 均下降。效价的改善和变差片段数量相同，平均绝对误差略有上升。平均 CCC 的 0.0056 增量主要来自唤醒度。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{首个验证片段的两维预测}\label{t4-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.76\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.76\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.24\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.24\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{目标} & \textbf{真值} & \textbf{无翻转预测} & \textbf{有翻转预测} \\
+\midrule
+效价 & $-$0.1232 & 0.2479 & 0.1131 \\
+唤醒度 & 0.5822 & 0.3299 & 0.2144 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+首个片段中，翻转组的效价预测更接近标注，唤醒度误差却更大。因此除了比较平均 CCC，还需分别分析两个坐标。
+
+\subsection{附加任务 · CCC 目标函数}
+
+在 VEmotionNet 共用的 pytorch/common/losses.py 模块中实现了 Tzirakis 等人 [5] 的目标函数。先在小批次内分别计算效价与唤醒度的 CCC，再按相同权重计算损失。
+
+\[
+L=1-\frac{\operatorname{CCC}(\text{valence})+\operatorname{CCC}(\text{arousal})}{2}
+\]
+
+CCCLoss 在两个系数的分母中分别加入 $\varepsilon=10^{-8}$，避免两组相同常数序列导致分母为零。
+
+\begin{exhibit}
+\codecaption{CCCLoss.forward 的计算}\label{c4-3}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+cov = torch.mean(pred_centered * gt_centered, dim=0)
+denom = var_pred + var_gt + (mean_pred - mean_gt) ** 2 + self.eps
+ccc = (2.0 * cov) / denom
+return 1.0 - torch.mean(ccc)
+\end{Verbatim}
+\end{exhibit}
+
+CCCLoss 在对照样例中的函数值与独立计算一致，数值微分验证了反向传播得到的梯度。前向和反向传播测试均通过，目标为常数时损失仍为有限值。验证时 CCCLoss 权重为 1.0。两项正式训练均采用 MSE。
+
+\section{结论}
+
+两组 ResNet18 均训练 30 轮。对每个片段的帧预测求平均后，分别计算效价和唤醒度与标注的一致性。
+
+在 226 个片段的 7~211 帧上，水平翻转使片段级平均 CCC 从 0.3500 升至 0.3556。增量 0.0056 主要来自唤醒度，其 CCC 从 0.3271 升至 0.3379。
+
+附加任务验证了 CCC 损失的函数值与梯度。两组正式训练均采用 MSE，因此这些结果仅用于比较水平翻转的影响。
+
+每组仅训练一次，且未取得 OMG 独立测试集，水平翻转带来的小幅提升能否在其他数据上保持仍需验证。
+
+\nonumbersection{参考文献}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item 《神经网络》课程实践任务，主题为《音视频情绪识别》，实验 4 指导书。
+
+\item Barros P. et al. The OMG-Emotion Behavior Dataset. IJCNN. 2018.\sourceurl{https://arxiv.org/abs/1803.05434}  题名译意 · OMG 情绪行为数据集
+
+\item Lin L. I-K. A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics. 1989. Vol. 45. P. 255–268.\sourceurl{https://doi.org/10.2307/2532051}  题名译意 · 用于评价可复现性的一致性相关系数
+
+\item He K., Zhang X., Ren S., Sun J. Deep Residual Learning for Image Recognition. CVPR. 2016. P. 770–778.\sourceurl{https://doi.org/10.1109/CVPR.2016.90}  题名译意 · 用于图像识别的深度残差学习
+
+\item Tzirakis P., Trigeorgis G., Nicolaou M. A., Schuller B., Zafeiriou S. End-to-End Multimodal Emotion Recognition using Deep Neural Networks. 2017.\sourceurl{https://arxiv.org/abs/1704.08619}  题名译意 · 采用深度神经网络的端到端多模态情绪识别
+
+\end{enumerate}\endgroup

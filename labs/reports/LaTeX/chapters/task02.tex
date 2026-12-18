@@ -1,0 +1,581 @@
+\taskchapter{Классификация эмоций по лицу}\label{task2}
+
+\noindent \textit{Геометрия и динамика 68 ключевых точек}\par
+
+\nonumbersection{Введение}
+
+В работе решается задача распознавания категорий эмоций по видеозаписи лица. Модель получает координаты ключевых точек и вычисленные по ним геометрические и временные характеристики. Изображение лица и звуковая дорожка в классификатор не подаются. Отдельно оцениваются решения по кадрам и по целым клипам.
+
+Для RAVDESS и OMG обучены отдельные модели логистической регрессии с одинаковыми настройками. В RAVDESS тест выделен по актерам, в OMG — по исходным видео из курсовой валидации.
+
+\section{Цель работы и характеристика данных}
+
+\subsection{Постановка задачи}
+
+Цель работы состоит в построении признаков по 68 точкам лица и проверке качества классификации на двух уровнях. Для кадра оценивается метка эмоции, для клипа вычисляется единое решение по последовательности. Для каждой выборки рассчитываются Macro-F1 и матрицы ошибок.
+
+Для модели с 236 признаками Macro-F1 по кадрам и клипам составил 0,4435 и 0,4455 на тесте RAVDESS, 0,2324 и 0,2115 на сформированном тесте OMG.
+
+\subsection{Состав выборок и коды классов}
+
+В RAVDESS [2] использована эмоциональная речь профессиональных актеров. Нейтральная категория исключена учебным парсером. В обучении представлены 20 актеров, в тестовой части — 4 других. OMG [3] содержит вырезки из исходных видеозаписей и использует отдельную систему кодов.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Данные после подготовки признаков}\label{t2-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Корпус} & \textbf{Кадры обучения} & \textbf{Кадры оценки} & \textbf{Клипы оценки} \\
+\midrule
+RAVDESS, тест & 31~011 & 6~397 & 224 \\
+OMG, валидация & 95~050 & 6~084 & 125 \\
+OMG, тест & 95~050 & 4~922 & 101 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Коды эмоций в двух корпусах}\label{t2-2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{RAVDESS} & \textbf{OMG} \\
+\midrule
+2 спокойствие · 3 радость & 0 гнев · 1 отвращение \\
+4 печаль · 5 гнев & 2 страх · 3 радость \\
+6 страх · 7 отвращение & 4 нейтральная · 5 печаль \\
+8 удивление & 6 удивление \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+На клип допускалось до 50 кадров до фильтрации ключевых точек. При отсутствии метки или полного набора координат кадр исключался одновременно из матрицы признаков и из списка для оценки. Пустые после фильтрации клипы также исключались.
+
+Обучающая часть OMG сохранена целиком. Она содержит 1~954 клипа из 110 видео. Для разбиения 226 клипов курсовой валидации из имени каталога удалялся конечный числовой суффикс с подчеркиванием. Например, для \texttt{664ea0ccc\_25} получаем \texttt{664ea0ccc}. Имена без суффикса сохранены.
+
+В валидации оставлены 125 клипов из 14 видео, представленных в обучении. В тест вошел 101 клип из остальных 20 видео. Все кадры клипа относятся к одной части. Клипы не повторяются, а источники теста не пересекаются с обучением и валидацией. Классы и прогнозы при разбиении не использовались.
+
+\section{Методика исследования}
+
+\subsection{Конструирование признаков}
+
+Координаты приводятся к общей системе с началом в точке носа, масштабом по расстоянию между глазами и поворотом по линии глаз. Покадровое описание объединяет 136 выровненных координат и 25 геометрических характеристик рта, глаз, бровей и нижней части лица.
+
+Для каждого клипа вычисляются среднее и стандартное отклонение компактной геометрии по времени. К представлению текущего кадра добавляется его отклонение от среднего и разность с предыдущим кадром. Для первого кадра разность равна нулю. Стандартное отклонение повторяется у всех кадров этого клипа.
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Структура вектора признаков одного кадра}\label{t2-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.93\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.47\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Компонента} & \textbf{Размерность} & \textbf{Назначение} \\
+\midrule
+Выровненные точки & 136 & Сохранение положения точек в общей системе \\
+Локальная геометрия & 25 & Форма рта, раскрытие глаз, положение бровей \\
+Отклонение от среднего & 25 & Изменение относительно типичной конфигурации клипа \\
+Разность соседних кадров & 25 & Изменение мимики во времени \\
+Стандартное отклонение & 25 & Разброс геометрии в пределах клипа \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Итоговый вектор имеет 236 компонент. Статистики текущего клипа не смешивают кадры разных клипов. Использование среднего и разброса всего клипа соответствует офлайн обработке готовой записи.
+
+\subsection{Классификатор и агрегация}
+
+Преобразования настраиваются на обучающих данных. Пропуски обрабатывает медианный SimpleImputer, затем каждый столбец стандартизируется. Признаки поступают в логистическую регрессию с параметром C = 1, автоматическим балансом классов и пределом в 2~000 итераций решателя.
+
+Каждый кадр дает один голос за предсказанный класс. При равенстве максимальных частот выбирается тот из лидирующих классов, который первым встретился в последовательности. В отличие от медианы числовых кодов, голосование всегда возвращает категорию, предсказанную хотя бы для одного кадра.
+
+\subsection{Метрики качества}
+
+Для каждого класса precision показывает долю верных решений среди предсказаний этого класса. Recall показывает, какая доля истинных объектов класса распознана. F1 — их гармоническое среднее. Macro-F1 придает классам одинаковый вес, Weighted-F1 использует число истинных объектов класса.
+
+\[
+\mathrm{F1}_k = \frac{2\,\mathrm{Precision}_k\,\mathrm{Recall}_k}{\mathrm{Precision}_k+\mathrm{Recall}_k}
+\]
+
+\[
+\text{Macro-F1} = \frac{1}{K}\sum_{k=1}^{K}\mathrm{F1}_k,\qquad K=7.
+\]
+
+В матрице ошибок строка соответствует истинному, а столбец — предсказанному коду. Нормировка каждой строки на число объектов класса показывает долю правильных и ошибочных решений для этого класса независимо от его численности.
+
+
+
+\section{Реализация}
+
+\subsection{Формирование вектора в calc\_\allowbreak{}features}
+
+Для каждого клипа матрица clip\_\allowbreak{}compacts содержит T строк и 25 геометрических признаков. Временные признаки вычисляются внутри клипа. При переходе к новой записи разность в первой строке снова равна нулю.
+
+\begin{exhibit}
+\codecaption{Разности и разброс внутри клипа в calc\_\allowbreak{}features}\label{c2-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+comp_mean = clip_compacts.mean(axis=0, keepdims=True)
+comp_std = clip_compacts.std(axis=0, keepdims=True)
+comp_diff_mean = clip_compacts - comp_mean
+comp_delta = np.zeros_like(clip_compacts)
+if len(clip_compacts) > 1:
+    comp_delta[1:] = clip_compacts[1:] - clip_compacts[:-1]
+\end{Verbatim}
+\end{exhibit}
+
+К 136 координатам и 25 значениям геометрии добавляются три блока по 25 чисел. При усреднении для регрессии отклонения от среднего взаимно сокращаются. Средняя разность равна изменению между первым и последним кадрами, деленному на T. Стандартное отклонение сохраняет информацию об амплитуде движений.
+
+\subsection{Обучение модели и вычисление F1}
+
+Функция calc\_\allowbreak{}features формирует признаки и сохраняет порядок кадров после отбора. Функция classification оценивает параметры заполнения и стандартизации на тренировочных данных. Порядок строк для обучения перемешивается с фиксированным seed 42.
+
+\begin{exhibit}
+\codecaption{Обучение классификатора в video\_feature\_classification\_2/main.py}\label{c2-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+imputer = SimpleImputer(strategy="median")
+scaler = StandardScaler()
+train_features = scaler.fit_transform(imputer.fit_transform(train_features))
+eval_features = scaler.transform(imputer.transform(eval_features))
+permutation = np.random.RandomState(42).permutation(len(train_labels))
+model = LogisticRegression(max_iter=2000, C=1.0,
+                           class_weight="balanced", random_state=42)
+model.fit(train_features[permutation], train_labels[permutation])
+return model.predict(eval_features), {
+    "model": model, "imputer": imputer, "scaler": scaler,
+}
+\end{Verbatim}
+\end{exhibit}
+
+Методы Accuracy.by\_frames и Accuracy.by\_clips вычисляют F1 и матрицы ошибок для кадров и клипов соответственно. Границы клипов определяются числом кадров, оставшихся после отбора.
+
+\subsection{Голосование при равенстве частот}
+
+При использовании всех 236 признаков равенство максимальных частот встретилось только на RAVDESS. В таблице 4 приведены результаты голосования для обоих корпусов.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Результаты голосования для модели с 236 признаками}\label{t2-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.25\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.3\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Выборка} & \textbf{Кадры на клип} & \textbf{Ничьи} & \textbf{Верно} & \textbf{Всего} \\
+\midrule
+RAVDESS & 23–38 & 3 & 98 & 224 \\
+OMG & 24–50 & 0 & 32 & 101 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+В 76-м тестовом клипе RAVDESS классы 6 (страх) и 4 (печаль) получили по 12 голосов, класс 7 — три голоса. Код 6 встретился раньше, поэтому модель выбрала страх при истинной метке «печаль». В двух тестовых выборках всего 325 клипов.
+
+\section{Результаты и их обсуждение}
+
+\subsection{Оценка на RAVDESS}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Метрики на уровне кадров и клипов}\label{t2-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.95\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Корпус} & \textbf{Accuracy кадры} & \textbf{Macro-F1 кадры} & \textbf{Accuracy клипы} & \textbf{Macro-F1 клипы} \\
+\midrule
+RAVDESS & 0,4343 & 0,4435 & 0,4375 & 0,4455 \\
+OMG & 0,3267 & 0,2324 & 0,3168 & 0,2115 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task02-01.png}
+\captionof{figure}{Нормированные матрицы ошибок RAVDESS на двух уровнях}\label{f2-1}
+\end{exhibit}
+
+Тест RAVDESS содержит по 32 клипа каждой из семи категорий. На клипах классификатор лучше всего распознает радость по F1 (0,6129). Печаль имеет F1 0,3448. По 10 клипов отвращения и гнева получили код удивления.
+
+На тесте RAVDESS клиповый Macro-F1 выше покадрового на 0,0020. На рисунках 1 и 2 показаны доли ответов по истинным классам для модели с 236 признаками. Число объектов в каждой ячейке приведено в приложениях А.3 и А.6.
+
+\subsection{Оценка на сформированном тесте OMG}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task02-02.png}
+\captionof{figure}{Нормированные матрицы ошибок на сформированном тесте OMG}\label{f2-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Качество на клипах по классам OMG}\label{t2-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.52\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Код} & \textbf{Категория} & \textbf{Клипы} & \textbf{F1} \\
+\midrule
+0 & Гнев & 6 & 0,2500 \\
+1 & Отвращение & 7 & 0,0000 \\
+2 & Страх & 5 & 0,0000 \\
+3 & Радость & 28 & 0,5098 \\
+4 & Нейтральная & 32 & 0,4348 \\
+5 & Печаль & 21 & 0,2857 \\
+6 & Удивление & 2 & 0,0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Модель с 236 признаками верно распознала 32 клипа. Weighted-F1 равен 0,3533. Из 32 нейтральных клипов 9 отнесены к гневу. Для отвращения, страха и удивления нет верных ответов. Все пять клипов страха отнесены к печали. Удивление представлено всего двумя клипами, поэтому его оценка чувствительна к отдельным примерам.
+
+\subsection{Проверка F1 для класса «радость» в OMG}
+
+Из 28 клипов с меткой «радость» верно распознаны 13. Модель отнесла к этому классу 23 клипа. Точность равна 13/23, полнота — 13/28. Отсюда F1 = 26/(23 + 28) = 0,5098. В Macro-F1 каждый класс имеет вес 1/7.
+
+\subsection{Сравнение наборов признаков}
+
+Сравниваются три вложенных набора. Первый содержит 136 выровненных координат. Во втором к ним добавлены 25 статических геометрических признаков. Третий также включает 75 временных признаков и соответствует классификатору из таблиц 5 и 6.
+
+Разбиения, кадры, логистическая регрессия, предобработка и клиповое голосование одинаковы для всех вариантов. Заполнение пропусков, масштабирование и параметры модели оцениваются на обучающей части. Результаты сравниваются по Macro-F1.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Сравнение признаков по Macro-F1}\label{t2-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=2.15\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.55\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.65\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Набор} & \textbf{Признаки} & \textbf{Число} & \textbf{Кадры} & \textbf{Клипы} \\
+\midrule
+RAVDESS & Координаты & 136 & 0,3245 & 0,3643 \\
+RAVDESS & Координаты и геометрия & 161 & 0,3251 & 0,3502 \\
+RAVDESS & Координаты, геометрия и динамика & 236 & 0,4435 & 0,4455 \\
+OMG & Координаты & 136 & 0,1877 & 0,2154 \\
+OMG & Координаты и геометрия & 161 & 0,1778 & 0,1957 \\
+OMG & Координаты, геометрия и динамика & 236 & 0,2324 & 0,2115 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+На 125 валидационных клипах OMG значения Macro-F1 для 136, 161 и 236 признаков составили 0,2011, 0,1788 и 0,2146. Основная модель с 236 признаками заняла первое место на валидации. В таблице 7 приведены тестовые результаты всех трех заранее заданных вариантов.
+
+На тесте OMG модель с 236 признаками лидирует по покадровому Macro-F1 и по доле верных ответов на клипах (32/101). При 136 признаках верно распознаны 29 клипов, но F1 отвращения равен 0,2353 против нуля у основной модели. При равных весах классов вариант со 136 признаками опережает основной по клиповому Macro-F1 на 0,0039.
+
+\subsection{Парное сравнение на одних и тех же клипах}
+
+Для каждого корпуса два классификатора с 161 и 236 признаками сравниваются на одних и тех же клипах. Для каждой пары предсказаний определяется, какой вариант присвоил верный класс при одинаковом правиле голосования по кадрам. Так можно отличить чистое изменение Accuracy от числа изменившихся результатов.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Парные исходы при добавлении временных признаков}\label{t2-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Корпус} & \textbf{Только 161} & \textbf{Только 236} & \textbf{Оба верны} & \textbf{Оба ошиблись} \\
+\midrule
+RAVDESS, тест & 22 & 37 & 61 & 104 \\
+OMG, тест & 5 & 10 & 22 & 64 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+После добавления временных признаков число верных решений на RAVDESS выросло с 83 до 98. На OMG исправлено 10 ошибок, но появилось 5 новых. Число верных ответов выросло с 27 до 32.
+
+При переходе от 161 к 236 признакам на RAVDESS F1 гнева вырос с 0,1053 до 0,5455, а F1 печали снизился с 0,4179 до 0,3448. На OMG F1 гнева вырос с 0,1250 до 0,2500, а F1 отвращения снизился с 0,1429 до нуля.
+
+В приложении А для всех шести сочетаний корпуса и набора признаков приведены частоты и доли ответов в каждой ячейке матриц, а также поклассовые F1, Accuracy, Macro-F1 и Weighted-F1 на обоих уровнях.
+
+\subsection{Дополнительное задание. Регрессия valence и arousal}
+
+Из 236 покадровых признаков сформирован один вектор на клип усреднением по пригодным кадрам. Цели соответствуют средним значениям valence и arousal в разметке клипа. В обучении использовано 1~954 клипа OMG, для валидации — 125, для тестирования — 101.
+
+Линейная гребневая регрессия обучается сразу для двух целей. Медианное заполнение и квантильное преобразование настраиваются на обучающей части каждого из пяти фолдов. Квантильное преобразование ограничивает влияние крайних значений геометрии. Фолды разделены по исходным видео. По средней квадратичной ошибке выбрано $\alpha$ = 1~000.
+
+Класс Accuracy\_\allowbreak{}regression вычисляет MAE, RMSE и CCC по двум целям. Постоянный прогноз для сравнения равен среднему значению цели на обучающей выборке.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Результаты регрессии на тесте OMG (101 клип)}\label{t2-9}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.8\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.65\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Цель} & \textbf{MAE} & \textbf{RMSE} & \textbf{CCC} & \textbf{RMSE прогноза средним} \\
+\midrule
+valence & 0,2397 & 0,3089 & 0,0763 & 0,2699 \\
+arousal & 0,1814 & 0,2147 & 0,1251 & 0,2202 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+На валидации RMSE составила 0,4239 для valence и 0,2260 для arousal. На тесте по сравнению с прогнозом средним RMSE для arousal снизилась с 0,2202 до 0,2147, а для valence выросла с 0,2699 до 0,3089. Согласие с разметкой по CCC остается слабым.
+
+\ifdefined\SingleTask\clearpage\fi
+\section{Заключение}
+
+На тесте RAVDESS наибольший клиповый Macro-F1 (0,4455) получен с 236 признаками. На сформированном тесте OMG наилучший клиповый Macro-F1 равен 0,2154 при 136 признаках, результат основной модели — 0,2115.
+
+Добавление временных признаков к 161 признаку увеличило число верных ответов на обоих корпусах. На OMG сохраняются ошибки в редких классах. Тест охватывает только 20 видео, поэтому небольшие различия между моделями требуют проверки на новых данных.
+
+В задаче регрессии CCC равен 0,0763 для valence и 0,1251 для arousal. Только для arousal ошибка RMSE оказалась ниже ошибки прогноза средним.
+
+Тест OMG выделен из курсовой валидации. Эти клипы уже входили в предыдущий анализ результатов валидации. Результаты характеризуют перенос на новые для обучения видео. Они не являются результатами официального слепого тестирования OMG.
+
+\nonumbersection{Список использованных источников}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item Практические задания по курсу «Нейронные сети». Тема «Аудиовизуальное распознавание эмоций». Методические указания к заданию 2.
+
+\item Livingstone S. R., Russo F. A. The Ryerson Audio-Visual Database of Emotional Speech and Song. PLOS ONE. 2018. Vol. 13, e0196391.\sourceurl{https://doi.org/10.1371/journal.pone.0196391}
+
+\item Barros P. et al. The OMG-Emotion Behavior Dataset. IJCNN. 2018.\sourceurl{https://arxiv.org/abs/1803.05434}
+
+\end{enumerate}\endgroup
+
+\clearpage
+
+\nonumbersection{Приложение А. Подробные результаты шести опытов}
+
+\appendixcase{А.1. RAVDESS, тест по отдельным актерам, 136 признаков}
+
+Набор признаков. Выровненные координаты. Обе оценки получены для одного логистического классификатора из этого опыта.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Итоговые метрики на уровне кадров и клипов}\label{t2-10}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Уровень} & \textbf{Объекты} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+Кадры & 6397 & 0,3244 & 0,3245 & 0,3254 \\
+Клипы & 224 & 0,3705 & 0,3643 & 0,3643 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-ryerson-136-confusion.png}
+\captionof{figure}{Матрицы ошибок. В каждой ячейке указаны число объектов и доля от истинного класса}\label{f2-3}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Поклассовые F1 и число объектов каждого истинного класса}\label{t2-11}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Код} & \textbf{Класс} & \textbf{Кадры} & \textbf{F1 кадры} & \textbf{Клипы} & \textbf{F1 клипы} \\
+\midrule
+2 & Спокойствие & 947 & 0,3540 & 32 & 0,3768 \\
+3 & Радость & 867 & 0,4887 & 32 & 0,5915 \\
+4 & Печаль & 966 & 0,3210 & 32 & 0,3333 \\
+5 & Гнев & 939 & 0,2994 & 32 & 0,2667 \\
+6 & Страх & 884 & 0,2473 & 32 & 0,2941 \\
+7 & Отвращение & 950 & 0,3683 & 32 & 0,4308 \\
+8 & Удивление & 844 & 0,1931 & 32 & 0,2571 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{А.2. RAVDESS, тест по отдельным актерам, 161 признак}
+
+Набор признаков. Координаты и геометрия. Обе оценки получены для одного логистического классификатора из этого опыта.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Итоговые метрики на уровне кадров и клипов}\label{t2-12}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Уровень} & \textbf{Объекты} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+Кадры & 6397 & 0,3286 & 0,3251 & 0,3260 \\
+Клипы & 224 & 0,3705 & 0,3502 & 0,3502 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-ryerson-161-confusion.png}
+\captionof{figure}{Матрицы ошибок. В каждой ячейке указаны число объектов и доля от истинного класса}\label{f2-4}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Поклассовые F1 и число объектов каждого истинного класса}\label{t2-13}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Код} & \textbf{Класс} & \textbf{Кадры} & \textbf{F1 кадры} & \textbf{Клипы} & \textbf{F1 клипы} \\
+\midrule
+2 & Спокойствие & 947 & 0,3628 & 32 & 0,4211 \\
+3 & Радость & 867 & 0,4731 & 32 & 0,5455 \\
+4 & Печаль & 966 & 0,3384 & 32 & 0,4179 \\
+5 & Гнев & 939 & 0,2678 & 32 & 0,1053 \\
+6 & Страх & 884 & 0,2729 & 32 & 0,3333 \\
+7 & Отвращение & 950 & 0,3628 & 32 & 0,3929 \\
+8 & Удивление & 844 & 0,1982 & 32 & 0,2353 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{А.3. RAVDESS, тест по отдельным актерам, 236 признаков}
+
+Набор признаков. Координаты, геометрия и динамика. Обе оценки получены для одного логистического классификатора из этого опыта.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Итоговые метрики на уровне кадров и клипов}\label{t2-14}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Уровень} & \textbf{Объекты} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+Кадры & 6397 & 0,4343 & 0,4435 & 0,4433 \\
+Клипы & 224 & 0,4375 & 0,4455 & 0,4455 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-ryerson-236-confusion.png}
+\captionof{figure}{Матрицы ошибок. В каждой ячейке указаны число объектов и доля от истинного класса}\label{f2-5}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Поклассовые F1 и число объектов каждого истинного класса}\label{t2-15}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Код} & \textbf{Класс} & \textbf{Кадры} & \textbf{F1 кадры} & \textbf{Клипы} & \textbf{F1 клипы} \\
+\midrule
+2 & Спокойствие & 947 & 0,4800 & 32 & 0,4478 \\
+3 & Радость & 867 & 0,6090 & 32 & 0,6129 \\
+4 & Печаль & 966 & 0,3713 & 32 & 0,3448 \\
+5 & Гнев & 939 & 0,5244 & 32 & 0,5455 \\
+6 & Страх & 884 & 0,3650 & 32 & 0,3810 \\
+7 & Отвращение & 950 & 0,4002 & 32 & 0,4127 \\
+8 & Удивление & 844 & 0,3547 & 32 & 0,3736 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{А.4. OMG, сформированный тест, 136 признаков}
+
+Набор признаков. Выровненные координаты. Обе оценки получены для одного логистического классификатора из этого опыта.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Итоговые метрики на уровне кадров и клипов}\label{t2-16}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Уровень} & \textbf{Объекты} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+Кадры & 4922 & 0,2312 & 0,1877 & 0,2712 \\
+Клипы & 101 & 0,2871 & 0,2154 & 0,3396 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-omg-136-confusion.png}
+\captionof{figure}{Матрицы ошибок. В каждой ячейке указаны число объектов и доля от истинного класса}\label{f2-6}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Поклассовые F1 и число объектов каждого истинного класса}\label{t2-17}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Код} & \textbf{Класс} & \textbf{Кадры} & \textbf{F1 кадры} & \textbf{Клипы} & \textbf{F1 клипы} \\
+\midrule
+0 & Гнев & 300 & 0,1970 & 6 & 0,1818 \\
+1 & Отвращение & 350 & 0,1481 & 7 & 0,2353 \\
+2 & Страх & 250 & 0,0987 & 5 & 0,0000 \\
+3 & Радость & 1386 & 0,3542 & 28 & 0,5116 \\
+4 & Нейтральная эмоция & 1541 & 0,3507 & 32 & 0,4615 \\
+5 & Печаль & 1014 & 0,1655 & 21 & 0,1176 \\
+6 & Удивление & 81 & 0,0000 & 2 & 0,0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{А.5. OMG, сформированный тест, 161 признак}
+
+Набор признаков. Координаты и геометрия. Обе оценки получены для одного логистического классификатора из этого опыта.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Итоговые метрики на уровне кадров и клипов}\label{t2-18}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Уровень} & \textbf{Объекты} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+Кадры & 4922 & 0,2267 & 0,1778 & 0,2702 \\
+Клипы & 101 & 0,2673 & 0,1957 & 0,3255 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-omg-161-confusion.png}
+\captionof{figure}{Матрицы ошибок. В каждой ячейке указаны число объектов и доля от истинного класса}\label{f2-7}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Поклассовые F1 и число объектов каждого истинного класса}\label{t2-19}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Код} & \textbf{Класс} & \textbf{Кадры} & \textbf{F1 кадры} & \textbf{Клипы} & \textbf{F1 клипы} \\
+\midrule
+0 & Гнев & 300 & 0,1584 & 6 & 0,1250 \\
+1 & Отвращение & 350 & 0,1430 & 7 & 0,1429 \\
+2 & Страх & 250 & 0,0468 & 5 & 0,0000 \\
+3 & Радость & 1386 & 0,3650 & 28 & 0,5116 \\
+4 & Нейтральная эмоция & 1541 & 0,3424 & 32 & 0,4000 \\
+5 & Печаль & 1014 & 0,1839 & 21 & 0,1905 \\
+6 & Удивление & 81 & 0,0054 & 2 & 0,0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\clearpage
+
+\appendixcase{А.6. OMG, сформированный тест, 236 признаков}
+
+Набор признаков. Координаты, геометрия и динамика. Обе оценки получены для одного логистического классификатора из этого опыта.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Итоговые метрики на уровне кадров и клипов}\label{t2-20}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Уровень} & \textbf{Объекты} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+Кадры & 4922 & 0,3267 & 0,2324 & 0,3608 \\
+Клипы & 101 & 0,3168 & 0,2115 & 0,3533 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/task02-omg-236-confusion.png}
+\captionof{figure}{Матрицы ошибок. В каждой ячейке указаны число объектов и доля от истинного класса}\label{f2-8}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Поклассовые F1 и число объектов каждого истинного класса}\label{t2-21}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.08\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Код} & \textbf{Класс} & \textbf{Кадры} & \textbf{F1 кадры} & \textbf{Клипы} & \textbf{F1 клипы} \\
+\midrule
+0 & Гнев & 300 & 0,2896 & 6 & 0,2500 \\
+1 & Отвращение & 350 & 0,1110 & 7 & 0,0000 \\
+2 & Страх & 250 & 0,0093 & 5 & 0,0000 \\
+3 & Радость & 1386 & 0,5119 & 28 & 0,5098 \\
+4 & Нейтральная эмоция & 1541 & 0,4238 & 32 & 0,4348 \\
+5 & Печаль & 1014 & 0,2815 & 21 & 0,2857 \\
+6 & Удивление & 81 & 0,0000 & 2 & 0,0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}

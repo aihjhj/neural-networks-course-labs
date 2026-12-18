@@ -1,0 +1,20 @@
+dataset:
+  server: ../../my_work/data/OMGEmotionChallenge
+  local: ../../my_work/data/OMGEmotionChallenge
+cache: ../../my_work/task6/data.npz
+output: ../../results/task6_audio_cnn/retrained
+threads: 4
+seeds: [1234, 2025, 3407]
+epochs: 20
+patience: 5
+min_delta: 0.0003
+selection_weight: 0.03
+batch: 64
+source_power: 0.5
+lr: 0.0015
+weight_decay: 0.03
+ccc_weight: 0.75
+channels: 16
+dropout: 0.30
+ema: 0.96
+

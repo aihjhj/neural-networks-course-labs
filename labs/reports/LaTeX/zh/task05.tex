@@ -1,0 +1,244 @@
+\taskchapter{面向视频的三维卷积}\label{task5}
+
+\noindent 五帧输入的采样步长对结果的影响\par
+
+\nonumbersection{引言}
+
+同样输入五帧，连续取帧可以保留短时动作，间隔取帧则能覆盖更长的表情变化过程。本实验通过三维卷积网络从视频窗口预测效价与唤醒度。
+
+比较步长 1 和步长 3 时，网络结构、每个片段的窗口数、批大小、数据划分及损失函数均保持一致。
+
+\section{实验目的与数据特征}
+
+\subsection{问题定义与假设}
+
+实验考察采样步长对效价和唤醒度回归的影响。三维网络输入为 $B\times C\times D\times H\times W$，固定窗口深度 $D=5$，比较 step\_size\_for\_samples 取 1 和 3 的结果。
+
+较大步长可能更容易捕捉表情之间缓慢的过渡，也可能在快速动作中跳过短暂表情。因此需要在同一组验证片段上测量步长的影响。
+
+\subsection{数据集与实验规模}
+
+使用 OMG [2] 的彩色帧和连续标注，沿用课程片段划分。按时间顺序加载全部帧，再按窗口采样。每个窗口含五帧，每个片段在每次遍历中提供八个窗口。
+
+两个步长均使用 OMG 的 1~954 个训练片段和 226 个验证片段。验证集中 125 个片段来自训练与验证共有的 14 个视频，101 个来自新视频。片段标识互异，两对片段在时间上部分重叠。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{输入窗口和评估单位}\label{t5-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.28\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{划分} & \textbf{片段数} & \textbf{每片段窗口数} & \textbf{窗口总数} \\
+\midrule
+训练 & 1~954 & 8 & 每轮 15~632 \\
+验证 & 226 & 8 & 每次验证 1~808 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+最终指标按片段计算，模型按窗口接收输入。验证时，分别根据各步长的可用范围确定固定的八个起始位置。较短的录制可能出现重复窗口。
+
+\section{研究方法}
+
+\subsection{帧采样及张量形状}
+
+对于起始下标 t，采样位置为 t、t+s、t+2s、t+3s、t+4s。计入两个端点，s = 1 时窗口跨 5 个位置，s = 3 时跨 13 个位置。所需位置超过片段末尾时，用最后一帧补齐。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{相同起始下标时的采样方式}\label{t5-2}
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+\textbf{步长} & \textbf{$t=0$ 时的帧下标} & \textbf{覆盖范围} \\
+\midrule
+1 & 0, 1, 2, 3, 4 & 5 个位置 \\
+3 & 0, 3, 6, 9, 12 & 13 个位置 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+训练中起始位置随遍历变化。验证时，从开头到最后一个有效起点均匀选取八个起始位置。训练集中，步长 3 的方案有八个片段需要用末帧补齐。验证时两组都无需补帧。
+
+设置 preproc.data\_frame.depth 为 5，每批含两个片段，每片段八个窗口。输入张量为 $16\times3\times5\times128\times128$，共 80 张图像。训练时同一窗口各帧使用一致的翻转方式。
+
+\subsection{网络架构与损失函数}
+
+共同的特征提取器包含四个 Conv3d 块，使用 3 $\times$ 3 $\times$ 3 卷积核、BatchNorm3d 和 ReLU。第一次最大池化仅降低空间分辨率，接下来两次也降低时间分辨率。第四个块之后沿三个轴求均值。两组各有 1~181~346 个可训练参数。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{卷积块之后的张量形状}\label{t5-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.82\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.18\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{模块} & \textbf{输出（省略 B）} \\
+\midrule
+RGB 输入 & 3 $\times$ 5 $\times$ 128 $\times$ 128 \\
+1 & 32 $\times$ 5 $\times$ 64 $\times$ 64 \\
+2 & 64 $\times$ 3 $\times$ 32 $\times$ 32 \\
+第 3、4 块 & 128 和 256 个通道，2 $\times$ 16 $\times$ 16 \\
+全局平均池化与线性层 & 256 $\to$ 64 $\to$ 2 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+总损失为 MSE 加上 0.5 倍的 CCC 损失。CCC 损失为 1 减去当前批次中效价与唤醒度的平均 CCC。这同时考虑误差大小和预测与标注之间的一致性。
+
+\[
+L=\operatorname{MSE}+0.5\left[1-\frac{\operatorname{CCC}_v+\operatorname{CCC}_a}{2}\right]
+\]
+
+使用 Adam 训练，初始学习率为 0.001。第 16、24 轮后，学习率降至原来的五分之一。两组都训练 30 轮，每轮执行 977 步优化。
+
+\section{实现}
+
+\subsection{帧选择和验证流程}
+
+GroupRandomSampler 在每个片段内按帧顺序提供窗口。BatchProcessor4D 组装三维输入并对窗口内的帧级目标取平均。验证时按片段 ID 聚合窗口预测。
+
+\begin{exhibit}
+\codecaption{group\_\allowbreak{}random\_\allowbreak{}sampler.py 中的确定性采样}\label{c5-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+step = step_size_for_samples if step_size_for_samples > 0 else 1
+span = 1 + (num_sample_per_classes - 1) * step
+last_start = max(0, num_samples - span)
+begin_idx = visit_index % (last_start + 1)
+samples_id = [
+    min(begin_idx + step * i, num_samples - 1)
+    for i in range(num_sample_per_classes)
+]
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{八个窗口的起点}
+
+以一个含 20 帧、索引为 0 至 19 的片段为例。每窗取五帧，步长为 s 时，最后可用起点是 20 $-$ (1 + 4s)。验证时用 np.linspace 生成八个整数起点。训练时下次访问该片段将起点向后移动八个位置，超过最后起点后循环。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{20 帧片段的窗口起点}\label{t5-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.42\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.41\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.17\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{步长} & \textbf{验证时的起点} & \textbf{最后一个窗口} \\
+\midrule
+1 & 0, 2, 4, 6, 8, 10, 12, 15 & 15, 16, 17, 18, 19 \\
+3 & 0, 1, 2, 3, 4, 5, 6, 7 & 7, 10, 13, 16, 19 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+训练集中，步长 1 有 7 个片段出现重复窗口，步长 3 有 14 个，其中 8 个需要末帧补齐。验证集的 226 个片段在两种步长下都各有八个不同的窗口。
+
+\subsection{SimpleCNN3D 的时间维度}
+
+\begin{exhibit}
+\codecaption{SimpleCNN3D 的第一个卷积块}\label{c5-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+nn.Conv3d(in_channels, 32, kernel_size=3, padding=1, bias=False),
+nn.BatchNorm3d(32),
+nn.ReLU(inplace=True),
+nn.MaxPool3d(kernel_size=(1, 2, 2), stride=(1, 2, 2)),
+\end{Verbatim}
+\end{exhibit}
+
+用 1 $\times$ 3 $\times$ 5 $\times$ 128 $\times$ 128 的全零张量执行前向检查。三次池化后的时间长度依次为 5、3、2。第二次和第三次使用 ceil\_\allowbreak{}mode=True，保留末端不足整窗的部分。对时间、高度和宽度取均值后，回归头输出形状为 1 $\times$ 2。
+
+选择片段级平均 CCC 最高的轮次。若得分相同，选验证损失较低的模型。片段预测为八个窗口的预测均值。
+
+\section{结果与讨论}
+
+\subsection{训练曲线和最佳模型}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task05-01.png}
+\captionof{figure}{两种采样步长的损失和平均 CCC。两图横轴均为训练轮次。左图纵轴为损失，实线对应验证，虚线对应训练。右图纵轴为平均 CCC，圆点标记所选轮次。蓝色为步长 1，橙色为步长 3。}\label{f5-1}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{所选模型在课程验证集上的回归结果}\label{t5-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.12\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.7\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{组别} & \textbf{轮次} & \textbf{效价 CCC} & \textbf{唤醒度 CCC} & \textbf{平均 CCC} & \textbf{效价 MAE} & \textbf{唤醒度 MAE} \\
+\midrule
+步长 1 & 30 & 0.0660 & 0.1035 & 0.0847 & 0.2747 & 0.2133 \\
+步长 3 & 30 & 0.1598 & 0.2477 & 0.2037 & 0.2741 & 0.1865 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{片段级 RMSE、损失与阈值准确率}\label{t5-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.05\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.7\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{组别} & \textbf{损失} & \textbf{效价 RMSE} & \textbf{唤醒度 RMSE} & \textbf{效价准确率\%} & \textbf{唤醒度准确率\%} & \textbf{第 30 轮 CCC} \\
+\midrule
+步长 1 & 0.5659 & 0.3565 & 0.2622 & 24.336 & 31.416 & 0.0847 \\
+步长 3 & 0.5328 & 0.3563 & 0.2366 & 26.106 & 34.956 & 0.2037 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+两个步长均在第 30 轮取得最高平均 CCC，步长 3 比步长 1 高 0.1190。按 226 个片段的 1~808 个窗口聚合预测。阈值准确率为各坐标绝对误差严格小于 0.1 的片段比例。
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{两种步长在指定轮次的平均 CCC}\label{t5-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.72\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{步长} & \textbf{1} & \textbf{5} & \textbf{10} & \textbf{15} & \textbf{20} & \textbf{25} & \textbf{30} \\
+\midrule
+1 & -0.0208 & 0.0381 & 0.0638 & 0.0151 & 0.0111 & 0.0261 & 0.0847 \\
+3 & -0.0483 & 0.0224 & 0.0948 & 0.1101 & 0.1016 & 0.1379 & 0.2037 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+第 5 轮时步长 1 领先，第 30 轮则是步长 3 领先。只看早期某一轮会得出不同判断。两条曲线的最高值都出现在本次记录的最后一轮。
+
+\subsection{误差特征与步长的影响}
+
+增大步长后，效价 CCC 提高 0.0938，唤醒度 CCC 提高 0.1442。图中虚线表示预测与标注完全一致。比较两图可观察预测集中的区域及其与目标值范围的关系。
+
+在来自训练未见来源的 101 个片段上，两种步长的平均 CCC 分别为 0.0366（步长 1）和 0.1893 （步长 3）。该子集用于诊断评估结果对数据来源的敏感性。
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task05-02.png}
+\captionof{figure}{两种步长的片段预测与标注。横轴为标注，纵轴为预测。上排为步长 1，下排为步长 3。左列为效价（Valence），右列为唤醒度（Arousal）。}\label{f5-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{两个步长的逐片段绝对误差比较}\label{t5-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.3\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.3\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{目标} & \textbf{步长 3 改善} & \textbf{步长 3 变差} & \textbf{MAE 步长 1／3} & \textbf{CCC 步长 1／3} \\
+\midrule
+效价 & 108 & 118 & 0.2747 / 0.2741 & 0.0660 / 0.1598 \\
+唤醒度 & 123 & 103 & 0.2133 / 0.1865 & 0.1035 / 0.2477 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+步长从 1 增至 3 时，唤醒度 MAE 从 0.2133 降至 0.1865，效价 MAE 仅从 0.2747 降至 0.2741。较长的窗口可能更容易呈现缓慢的表情变化，但也可能漏掉短暂动作。
+
+\section{结论}
+
+当每个窗口固定为五帧时，步长由 1 增至 3，覆盖范围从 5 个帧位置扩大到 13 个。两种网络各训练了 30 轮。
+
+课程验证集上的平均 CCC 从 0.0847 升至 0.2037，唤醒度的改善更明显。
+
+两个步长各训练一次。要判断这一差异能否推广到其他录制条件，还需要在独立的 OMG 测试视频上评估。
+
+\nonumbersection{参考文献}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item 《神经网络》课程实践任务，主题为《音视频情绪识别》，实验 5 指导书。
+
+\item Barros P. et al. The OMG-Emotion Behavior Dataset. IJCNN. 2018.\sourceurl{https://arxiv.org/abs/1803.05434}  题名译意 · OMG 情绪行为数据集
+
+\item Lin L. I-K. A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics. 1989. Vol. 45. P. 255–268.\sourceurl{https://doi.org/10.2307/2532051}  题名译意 · 用于评价可复现性的一致性相关系数
+
+\end{enumerate}\endgroup

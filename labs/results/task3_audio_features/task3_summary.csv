@@ -1,0 +1,9 @@
+split,level,samples,target_annotation,accuracy,macro_f1,weighted_f1,dataset,feature,classifier
+test,frame,85149,clip emotion,0.2074716085919975,0.2028319086538652,0.2033272198381892,ravdess,IS09_emotion,SGDClassifier(log_loss)
+test,clip,224,clip emotion,0.3526785714285714,0.3463658126985238,0.3463658126985238,ravdess,IS09_emotion,SGDClassifier(log_loss)
+test,frame,84389,clip emotion,0.2225408524807735,0.2153585550177244,0.2156865251077348,ravdess,eGeMAPSv01a,SGDClassifier(log_loss)
+test,clip,224,clip emotion,0.3348214285714285,0.2819690576652602,0.2819690576652602,ravdess,eGeMAPSv01a,SGDClassifier(log_loss)
+validation,frame,158429,clip emotion,0.2405115225116613,0.1537652456825812,0.249409518376577,omg,IS09_emotion,SGDClassifier(log_loss)
+validation,clip,226,clip emotion,0.3097345132743362,0.1507672961657781,0.2451011877774232,omg,IS09_emotion,SGDClassifier(log_loss)
+validation,frame,157613,clip emotion,0.2374740662255017,0.1434565139167002,0.2420746546671379,omg,eGeMAPSv01a,SGDClassifier(log_loss)
+validation,clip,226,clip emotion,0.3097345132743362,0.1407991292222778,0.2531374153376399,omg,eGeMAPSv01a,SGDClassifier(log_loss)

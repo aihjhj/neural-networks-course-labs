@@ -1,0 +1,3 @@
+﻿Exp,Description,Epochs_Completed,Best_Epoch,Evaluation_Split,Evaluation_Loss,Clip_Acc_V(%),Clip_Acc_A(%),Clip_CCC_V,Clip_CCC_A,Clip_MAE_V,Clip_MAE_A
+resnet18_noaug,"ImageNet ResNet18 + MSE, no augmentation",30,16,validation,0.090789,24.336,29.204,0.3728,0.3271,0.258,0.1796
+resnet18_mirror,"ImageNet ResNet18 + MSE, horizontal mirroring",30,11,validation,0.086335,23.894,35.398,0.3732,0.3379,0.2598,0.1714

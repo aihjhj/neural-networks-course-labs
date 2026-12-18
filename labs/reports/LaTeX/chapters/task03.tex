@@ -1,0 +1,328 @@
+\taskchapter{Классификация эмоций по речи}\label{task3}
+
+\noindent \textit{Сравнение акустических признаков OpenSMILE}\par
+
+\nonumbersection{Введение}
+
+Эмоциональная окраска речи проявляется в тембре, интенсивности и изменениях высоты основного тона. В работе сравниваются две конфигурации OpenSMILE, которые представляют запись последовательностью коротких акустических кадров. Используются IS09\_\allowbreak{}emotion и eGeMAPSv01a.
+
+Чтобы оценить влияние акустического описания, для каждого корпуса и набора признаков отдельно обучался классификатор одного и того же типа. Качество распознавания оценивалось как по коротким акустическим кадрам, так и по целым записям.
+
+\section{Цель работы и характеристика данных}
+
+\subsection{Постановка задачи}
+
+Цель работы состоит в оценке влияния акустических признаков на распознавание категорий эмоций. Сравнение проводится на одних и тех же клипах RAVDESS и OMG, с одинаковыми настройками стандартизации, классификатора и усреднения вероятностей.
+
+На тесте RAVDESS eGeMAPSv01a дает больший покадровый Macro-F1, а IS09 — больший клиповой. На курсовой валидации OMG преимущество IS09 наблюдается на обоих уровнях. Матрицы ошибок показывают, какие категории формируют это различие.
+
+\subsection{Разбиения и метки}
+
+RAVDESS [2] содержит актерские записи эмоциональной речи. Нейтральный класс исключен учебным парсером. В обучении представлены 20 актеров, в тесте — 4 других. Для клипов OMG [3] сохранено предоставленное учебное разбиение на обучение и валидацию.
+
+Каждому кадру назначается метка полного клипа. Данные не содержат разметку эмоции для отдельного акустического окна. Поэтому покадровая метрика показывает согласие короткого фрагмента с общей меткой записи.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Клипы и категории в эксперименте}\label{t3-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.72\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Набор} & \textbf{Обучение} & \textbf{Оценка} & \textbf{Категории} \\
+\midrule
+RAVDESS & 1~120 клипов & 224 клипа, тест & 7 \\
+OMG & 1~954 клипа & 226 клипов, валидация & 7 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Система кодов RAVDESS использует значения 2–8. В OMG используются 0–6, включая нейтральную категорию (4). Нумерация приведена в пояснениях к матрицам и обрабатывается отдельно для каждого корпуса.
+
+Из валидационных клипов OMG 125 относятся к 14 видеозаписям, фрагменты которых встречаются в обучении. Идентификаторы клипов различны, но у двух пар фрагментов частично совпадают временные интервалы.
+
+\section{Методика исследования}
+
+\subsection{Покадровые признаки OpenSMILE}
+
+OpenSMILE 2.3.0 [4] читает WAV для каждого клипа. Выход -lldcsvoutput содержит последовательность низкоуровневых дескрипторов, LLD. Из столбцов удаляются имя и служебные отметки времени. Значения извлекаются в числовом формате, неконечные элементы переводятся в пропуски.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Сравниваемые конфигурации}\label{t3-2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.78\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.54\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.68\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Конфигурация} & \textbf{Столбцы LLD} & \textbf{Описание} \\
+\midrule
+IS09\_\allowbreak{}emotion & 32 & Просодические, голосовые и спектральные характеристики и их первые разности \\
+eGeMAPSv01a & 23 & Компактное расширенное описание частоты, энергии, спектра и качества голоса \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+IS09 связан с задачей INTERSPEECH 2009 [5]. Из него используются значения дескрипторов на каждом окне, включая разности. eGeMAPS [6] организует признаки по физически интерпретируемым группам. Здесь также берутся покадровые значения, а не функционалы по всей записи. Размер столбцов указан для использованных выходов программы.
+
+Выходы разных конфигураций могут содержать различное количество пригодных кадров для одного и того же клипа. Состав оцениваемых клипов одинаков. Поэтому клиповая метрика дает более прямое сравнение качества обработки тех же записей.
+
+\subsection{Обучение и усреднение вероятностей}
+
+Используется Pipeline из медианного заполнения пропусков, StandardScaler и линейного SGDClassifier с логарифмической функцией потерь. Классовые веса балансируются, начальное состояние задается seed 42. Заполнение и нормировка оцениваются по тренировочным строкам каждого запуска.
+
+Длинная запись порождает больше строк, поэтому каждая строка получает вес, обратно пропорциональный числу ее кадров. Веса нормируются на среднее и передаются классификатору. До учета классовых весов общий вклад каждого клипа одинаков.
+
+\[
+w_t \propto \frac{1}{T_i}
+\]
+
+\[
+\hat y_i = \arg\max_k \left[\frac{1}{T_i}\sum_t p_t(k)\right]
+\]
+
+\subsection{Протокол измерения качества}
+
+Для кадра выбирается класс с наибольшей вероятностью. Для клипа сначала усредняются вероятности по времени и только затем выбирается класс. Так сохраняется информация об уверенности покадрового классификатора. В коде суммирование эквивалентно среднему для argmax, поскольку множитель зависит от клипа и одинаков для всех классов.
+
+Macro-F1 усредняет F1 по классам. Accuracy отдельно показывает долю верно классифицированных единиц. Нормированные строки в матрицах показывают полноту класса на диагонали. Покадровые и клиповые метрики считаются по разным единицам наблюдения.
+
+\section{Реализация}
+
+\subsection{От WAV до последовательности строк}
+
+Для каждой записи функция calc\_features передает путь к WAV и выбранную конфигурацию в process\_frames. Программа SMILExtract принимает эти аргументы с ключами -I и -C, а параметр -lldcsvoutput задает вывод покадровых дескрипторов.
+
+\begin{exhibit}
+\codecaption{Чтение выхода openSMILE в process\_\allowbreak{}frames}\label{c3-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+table = pd.read_csv(output, sep=";")
+table = table.drop(columns=["name", "frameTime", "frameIndex"],
+                   errors="ignore")
+features = table.apply(pd.to_numeric, errors="coerce").to_numpy(
+    dtype=np.float32)
+features[~np.isfinite(features)] = np.nan
+\end{Verbatim}
+\end{exhibit}
+
+Конфигурации config/IS09\_\allowbreak{}emotion.conf и config/gemaps/eGeMAPSv01a.conf дают 32 и 23 столбца. При пустой матрице обработка останавливается. Медианы для заполнения пропусков вычисляются на обучающих данных.
+
+\subsection{Получение вероятностей и клиповых меток}
+
+Функция classification возвращает метки акустических кадров и клипов. Для оценки по кадрам метка каждой записи повторяется по числу ее окон. Методы Accuracy.by\_frames и Accuracy.by\_clips вычисляют F1 и матрицы ошибок на соответствующих уровнях.
+
+\begin{exhibit}
+\codecaption{Классификатор и временная агрегация в main.py}\label{c3-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+model = Pipeline([
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler()),
+    ("clf", SGDClassifier(loss="log_loss", class_weight="balanced",
+                          random_state=42)),
+])
+weights = np.repeat(1.0 / train_lengths, train_lengths)
+model.fit(X_train, y_train, clf__sample_weight=weights / weights.mean())
+probabilities = model.predict_proba(X_eval)
+classes = model.classes_
+frame_prediction = classes[np.argmax(probabilities, axis=1)]
+starts = np.r_[0, np.cumsum(eval_lengths[:-1])]
+clip_prediction = classes[np.argmax(
+    np.add.reduceat(probabilities, starts, axis=0), axis=1)]
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{Длительность и способ объединения прогнозов}
+
+Чтобы оценить вклад вероятностей в решение по целой записи, сравним их суммирование с голосованием по наиболее вероятным меткам кадров. При равенстве голосов предпочтение отдается первому из лидирующих классов. В последнем столбце таблицы 3 указано число расхождений между двумя способами агрегации.
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Голосование и суммирование вероятностей по клипам}\label{t3-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.14\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.02\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.66\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.78\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.44\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Выборка} & \textbf{Набор} & \textbf{Мин.} & \textbf{Медиана} & \textbf{Макс.} & \textbf{Расхождения} \\
+\midrule
+RAVDESS & IS09 & 309 & 377,5 & 510 & 81 / 224 \\
+RAVDESS & eGeMAPS & 306 & 374 & 506 & 126 / 224 \\
+OMG & IS09 & 103 & 803,5 & 1083 & 41 / 226 \\
+OMG & eGeMAPS & 100 & 800 & 1080 & 43 / 226 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Например, в RAVDESS с eGeMAPS расходятся 126 ответов. Голосование учитывает только победителя каждого кадра. При суммировании даже второй по вероятности класс может победить на всем клипе, если его оценки стабильно высоки.
+
+\section{Результаты и их обсуждение}
+
+\subsection{Оценка по кадрам и по клипам}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Покадровые метрики и клиповый Macro-F1}\label{t3-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.54\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.77\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.7\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Набор и признаки} & \textbf{Кадры} & \textbf{Accuracy кадров} & \textbf{Macro-F1 кадров} & \textbf{Weighted-F1 кадров} & \textbf{Клипы} & \textbf{Macro-F1 клипов} \\
+\midrule
+RAVDESS IS09 & 85~149 & 0,2075 & 0,2028 & 0,2033 & 224 & 0,3464 \\
+RAVDESS eGeMAPS & 84~389 & 0,2225 & 0,2154 & 0,2157 & 224 & 0,2820 \\
+OMG IS09 & 158~429 & 0,2405 & 0,1538 & 0,2494 & 226 & 0,1508 \\
+OMG eGeMAPS & 157~613 & 0,2375 & 0,1435 & 0,2421 & 226 & 0,1408 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Для класса k использована формула F1 = 2TP / (N + M), где N — число истинных меток класса, M — число прогнозов этого класса, TP — число совпадений. В таблицах 5 и 6 два левых столбца F1 относятся к кадрам, два правых — к клипам.
+
+\subsection{Тестовая выборка RAVDESS}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task03-01.png}
+\captionof{figure}{IS09 на RAVDESS, по кадрам и по клипам}\label{f3-1}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task03-02.png}
+\captionof{figure}{eGeMAPS на RAVDESS, по кадрам и по клипам}\label{f3-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{F1 для семи категорий RAVDESS}\label{t3-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.32\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.14\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Класс} & \textbf{Клипы} & \textbf{Кадр IS09} & \textbf{Кадр eGeMAPS} & \textbf{Клип IS09} & \textbf{Клип eGeMAPS} \\
+\midrule
+2 Спокойствие & 32 & 0,2622 & 0,3200 & 0,6415 & 0,6582 \\
+3 Радость & 32 & 0,1690 & 0,1474 & 0,2947 & 0,0556 \\
+4 Печаль & 32 & 0,2205 & 0,1760 & 0,3636 & 0,3333 \\
+5 Гнев & 32 & 0,2661 & 0,2791 & 0,5763 & 0,4267 \\
+6 Страх & 32 & 0,2546 & 0,2547 & 0,3333 & 0,3182 \\
+7 Отвращение & 32 & 0,0877 & 0,1233 & 0,0588 & 0,0000 \\
+8 Удивление & 32 & 0,1598 & 0,2069 & 0,1562 & 0,1818 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+IS09 лучше по клиповому Macro-F1 на 0,0644. Для eGeMAPS отвращение (7) не распознано ни в одном клипе. Наибольший поклассовый F1 обеих конфигураций получен для спокойствия (2).
+
+\subsection{Курсовая валидация OMG}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task03-03.png}
+\captionof{figure}{IS09 на OMG, по кадрам и по клипам}\label{f3-3}
+\end{exhibit}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task03-04.png}
+\captionof{figure}{eGeMAPS на OMG, по кадрам и по клипам}\label{f3-4}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{F1 для семи категорий OMG}\label{t3-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.32\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.6\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.14\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.2\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Класс} & \textbf{Клипы} & \textbf{Кадр IS09} & \textbf{Кадр eGeMAPS} & \textbf{Клип IS09} & \textbf{Клип eGeMAPS} \\
+\midrule
+0 Гнев & 21 & 0,0781 & 0,1316 & 0,0000 & 0,1379 \\
+1 Отвращение & 18 & 0,0552 & 0,0055 & 0,0000 & 0,0000 \\
+2 Страх & 10 & 0,0955 & 0,0577 & 0,1176 & 0,0000 \\
+3 Радость & 71 & 0,2905 & 0,2903 & 0,2083 & 0,2745 \\
+4 Нейтральная & 67 & 0,3775 & 0,3642 & 0,4516 & 0,4679 \\
+5 Печаль & 33 & 0,1702 & 0,1448 & 0,2778 & 0,1053 \\
+6 Удивление & 6 & 0,0093 & 0,0101 & 0,0000 & 0,0000 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Коды OMG соответствуют гневу (0), отвращению (1), страху (2), радости (3), нейтральной эмоции (4), печали (5) и удивлению (6). Для обеих моделей наиболее частое смешение — отнесение радостных клипов к нейтральным, 47 случаев для IS09 и 43 для eGeMAPS.
+
+Клиповой Macro-F1 IS09 составляет 0,1508, что на 0,0100 выше eGeMAPS. У IS09 нулевая полнота наблюдается для гнева, отвращения и удивления. У eGeMAPS она наблюдается для отвращения, страха и удивления. Это объясняет, почему доля верных клиповых решений 0,3097 у обеих схем заметно выше Macro-F1.
+
+В RAVDESS наибольшая разница в пользу IS09 по клипам наблюдается для радости. В OMG обе модели часто выбирают нейтральную эмоцию, 150 и 151 раз при 67 истинных метках. Ни одна модель не предсказала отвращение на уровне клипа OMG.
+
+\subsection{Сравнение на одинаковых записях}
+
+При смене конфигурации OpenSMILE меняется число акустических окон, но состав записей остается прежним. Поэтому сравнение по клипам позволяет оценить оба набора признаков на одних и тех же объектах.
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Качество классификации целых записей}\label{t3-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.25\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.85\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.05\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Корпус} & \textbf{Признаки} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+RAVDESS, тест & IS09 & 0,3527 & 0,3464 & 0,3464 \\
+RAVDESS, тест & eGeMAPS & 0,3348 & 0,2820 & 0,2820 \\
+OMG, валидация & IS09 & 0,3097 & 0,1508 & 0,2451 \\
+OMG, валидация & eGeMAPS & 0,3097 & 0,1408 & 0,2531 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Совпадение верных ответов двух моделей}\label{t3-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.25\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.95\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.9\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.15\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Корпус} & \textbf{Только IS09} & \textbf{Только eGeMAPS} & \textbf{Оба верны} & \textbf{Оба ошиблись} \\
+\midrule
+RAVDESS, 224 клипа & 28 & 24 & 51 & 121 \\
+OMG, 226 клипов & 11 & 11 & 59 & 145 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+На OMG обе модели правильно классифицировали по 70 клипов, однако лишь 59 из них были распознаны обеими моделями. При одинаковой доле верных ответов распределение ошибок по классам различается, что отражается в значениях Macro-F1 и Weighted-F1.
+
+Покадровые прогнозы наследуют метку клипа. На RAVDESS eGeMAPS выше по покадровому Macro-F1, тогда как после усреднения вероятностей по записи выше IS09. Эти оценки различаются единицей наблюдения, поэтому преимущество по кадрам не переносится автоматически на клипы.
+
+\clearpage
+\subsection{Дополнительное задание. Регрессия valence и arousal}
+
+Для каждой акустической характеристики вычислены среднее и стандартное отклонение по времени. Размер клипового вектора составил 64 для IS09\_\allowbreak{}emotion и 46 для eGeMAPSv01a. Цели получены усреднением разметки клипа.
+
+Для каждого набора признаков обучена гребневая регрессия на 1~954 клипах OMG. Медианное заполнение и стандартизация настраиваются внутри обучающих фолдов. Пять фолдов сформированы по исходным видео. Для обеих конфигураций выбрано одно и то же значение $\alpha=1\,000$. Базовый прогноз равен среднему по обучению.
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Результаты регрессии на 226 клипах OMG}\label{t3-9}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.32\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.78\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.5\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Признаки} & \textbf{Цель} & \textbf{MAE} & \textbf{RMSE} & \textbf{CCC} & \textbf{RMSE прогноза средним} \\
+\midrule
+IS09\_\allowbreak{}emotion & valence & 0,2734 & 0,3549 & 0,0684 & 0,3610 \\
+IS09\_\allowbreak{}emotion & arousal & 0,1738 & 0,2153 & 0,1645 & 0,2285 \\
+eGeMAPSv01a & valence & 0,2804 & 0,3602 & 0,0257 & 0,3610 \\
+eGeMAPSv01a & arousal & 0,1747 & 0,2159 & 0,1526 & 0,2285 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Для обеих координат наименьшую RMSE дает IS09\_emotion. Различие между конфигурациями заметнее для valence. При этом значения CCC невелики, особенно для valence, поскольку эта мера учитывает также сдвиг и масштаб прогнозов.
+
+\section{Заключение}
+
+При усреднении вероятностей по времени IS09 дает более высокий клиповый Macro-F1 на обоих корпусах. Небольшое преимущество eGeMAPS на отдельных кадрах RAVDESS не сохраняется при переходе к целым записям. Длинные записи сильнее влияют на покадровую оценку, поскольку все их окна наследуют одну метку.
+
+В дополнительной регрессии наименьшая RMSE составила 0,3549 для valence и 0,2153 для arousal.
+
+Количественное преимущество зависит от корпуса, а ошибки концентрируются в разных категориях. На OMG преобладание решений о нейтральной эмоции ограничивает среднюю полноту. Приведенные цифры относятся к учебной валидации, поскольку медиа независимого теста не входили в комплект.
+
+\clearpage
+\nonumbersection{Список использованных источников}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item Практические задания по курсу «Нейронные сети». Тема «Аудиовизуальное распознавание эмоций». Методические указания к заданию 3.
+
+\item Livingstone S. R., Russo F. A. The Ryerson Audio-Visual Database of Emotional Speech and Song. PLOS ONE. 2018. Vol. 13, e0196391.\sourceurl{https://doi.org/10.1371/journal.pone.0196391}
+
+\item Barros P. et al. The OMG-Emotion Behavior Dataset. IJCNN. 2018.\sourceurl{https://arxiv.org/abs/1803.05434}
+
+\item Eyben F., Wöllmer M., Schuller B. OpenSMILE. Proceedings of ACM Multimedia. 2010. P. 1459–1462.\sourceurl{https://doi.org/10.1145/1873951.1874246}
+
+\item Schuller B., Steidl S., Batliner A. The INTERSPEECH 2009 Emotion Challenge. 2009.\sourceurl{https://www.isca-archive.org/interspeech_2009/schuller09_interspeech.pdf}
+
+\item Eyben F. et al. The Geneva Minimalistic Acoustic Parameter Set (GeMAPS) for Voice Research and Affective Computing. IEEE TAFFC. 2016. Vol. 7. P. 190–202.\sourceurl{https://doi.org/10.1109/TAFFC.2015.2457417}
+
+\end{enumerate}\endgroup

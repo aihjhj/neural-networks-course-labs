@@ -1,0 +1,244 @@
+\taskchapter{Трехмерная свертка для видео}\label{task5}
+
+\noindent \textit{Влияние шага выборки пяти кадров}\par
+
+\nonumbersection{Введение}
+
+В видеоклипе выражение лица может изменяться даже в пределах короткого интервала. Трехмерная CNN одновременно обрабатывает пространственные координаты и время. В работе сравниваются два способа выбрать пять кадров из одного клипа. Выход модели содержит valence и arousal.
+
+При шаге 1 сеть видит последовательные кадры, тогда как при шаге 3 то же число изображений охватывает более длительный интервал. Чтобы выделить влияние этого различия, архитектура, число окон, размер батча, разбиение данных и функция потерь во всех опытах оставались неизменными.
+
+\section{Цель работы и характеристика данных}
+
+\subsection{Постановка задачи и гипотеза}
+
+Цель работы состоит в том, чтобы оценить влияние шага выборки на точность регрессии valence и arousal. На вход трехмерной сети подается тензор $B\times C\times D\times H\times W$. При постоянной глубине окна $D=5$ параметр step\_size\_for\_samples принимает значения 1 и 3.
+
+До экспериментального сравнения можно ожидать, что больший шаг поможет заметить медленные переходы между выражениями лица. При быстрых движениях тот же шаг может пропустить короткую фазу мимики. Следовательно, эффект шага требуется измерить на одних и тех же валидационных клипах.
+
+\subsection{Корпус и объем работы}
+
+Использованы цветные кадры и непрерывная разметка OMG [2]. Списки клипов сохраняются в их учебных разбиениях. Все кадры загружаются в хронологическом порядке, затем отбор производится по окнам. В каждом окне пять кадров, каждый клип предоставляет восемь окон за проход.
+
+Оба способа отбора кадров сравниваются на одном разбиении OMG из 1~954 обучающих и 226 валидационных клипов. Среди последних 125 получены из 14 общих для обеих выборок видео, еще 101 клип относится к новым источникам. При различных идентификаторах клипов две пары фрагментов частично совпадают по времени.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Входные окна и единицы оценки}\label{t5-1}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.72\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.0\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.28\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Часть} & \textbf{Клипы} & \textbf{Окна на клип} & \textbf{Всего окон} \\
+\midrule
+Обучение & 1~954 & 8 & 15~632 за эпоху \\
+Валидация & 226 & 8 & 1~808 за проход \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Клип является единицей расчета итоговых метрик, а окно — единицей входа сети. В режиме валидации одни и те же восемь стартов определяются заново по доступному диапазону для каждого шага. При короткой записи некоторые окна могут повторяться.
+
+\section{Методика исследования}
+
+\subsection{Отбор кадров и формы тензоров}
+
+Для начального индекса t берутся позиции t, t+s, t+2s, t+3s, t+4s. Включая границы, окно охватывает 5 позиций при s = 1 и 13 при s = 3. Последний доступный кадр используется для дополнения, если требуемая позиция находится за концом клипа.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Схемы отбора при одном начальном индексе}\label{t5-2}
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+\textbf{Шаг} & \textbf{Индексы кадров при $t=0$} & \textbf{Охват} \\
+\midrule
+1 & 0, 1, 2, 3, 4 & 5 позиций \\
+3 & 0, 3, 6, 9, 12 & 13 позиций \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+В обучении стартовые позиции меняются по мере обходов. При валидации восемь стартов выбираются равномерно между началом и последним допустимым стартом. Для шага 3 дополнение последним кадром понадобилось восьми учебным клипам. На валидации оно не требовалось ни в одной группе.
+
+При глубине окна preproc.data\_frame.depth, равной 5, каждый из двух клипов в батче дает восемь окон. Тензор размера $16\times3\times5\times128\times128$ содержит 80 изображений. При обучении все кадры одного окна отражаются согласованно.
+
+\subsection{Архитектура и функция потерь}
+
+Четыре блока Conv3d с ядрами 3 $\times$ 3 $\times$ 3, BatchNorm3d и ReLU образуют общий экстрактор. Первый максимум уменьшает только пространственную сетку. Два следующих пула уменьшают также временное измерение. После четвертого блока выполняется среднее по трем осям. В обеих группах 1~181~346 обучаемых параметров.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Формы тензора после сверточных блоков}\label{t5-3}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.82\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.18\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Блок} & \textbf{Выход без B} \\
+\midrule
+Вход RGB & 3 $\times$ 5 $\times$ 128 $\times$ 128 \\
+1 & 32 $\times$ 5 $\times$ 64 $\times$ 64 \\
+2 & 64 $\times$ 3 $\times$ 32 $\times$ 32 \\
+3 и 4 & 128 и 256 каналов, 2 $\times$ 16 $\times$ 16 \\
+Глобальное среднее и линейные слои & 256 $\to$ 64 $\to$ 2 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Функция потерь объединяет MSE и потерю на основе коэффициента согласия Лина [3] с весом 0,5. Первый член учитывает величину отклонений, второй отражает согласованность двух выходов сети с разметкой.
+
+\[
+L=\operatorname{MSE}+0{,}5\left[1-\frac{\operatorname{CCC}_v+\operatorname{CCC}_a}{2}\right]
+\]
+
+Обучение выполняет Adam со скоростью 0,001. После контрольных эпох 16 и 24 она уменьшается в 5 раз. В обеих группах предусмотрено 30 эпох, каждая содержит 977 шагов оптимизатора.
+
+\section{Реализация}
+
+\subsection{Выбор кадров и протокол валидации}
+
+GroupRandomSampler выдает окна в порядке кадров внутри каждого клипа. BatchProcessor4D собирает трехмерный вход и усредняет целевые значения кадров окна. На валидации прогнозы окон объединяются по идентификатору клипа.
+
+\begin{exhibit}
+\codecaption{Фрагмент детерминированного отбора из group\_\allowbreak{}random\_\allowbreak{}sampler.py}\label{c5-1}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+step = step_size_for_samples if step_size_for_samples > 0 else 1
+span = 1 + (num_sample_per_classes - 1) * step
+last_start = max(0, num_samples - span)
+begin_idx = visit_index % (last_start + 1)
+samples_id = [
+    min(begin_idx + step * i, num_samples - 1)
+    for i in range(num_sample_per_classes)
+]
+\end{Verbatim}
+\end{exhibit}
+
+\subsection{Начальные позиции восьми окон}
+
+Пусть в клипе 20 кадров с индексами от 0 до 19. Для пяти кадров с шагом s последний допустимый старт равен 20 $-$ (1 + 4s). Валидация использует восемь значений np.linspace с целочисленным типом. Обучение сдвигает начальную позицию на восемь при следующем посещении клипа и циклически возвращается к началу.
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Пример для клипа из 20 кадров}\label{t5-4}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.42\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.41\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.17\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Шаг} & \textbf{Старты при валидации} & \textbf{Последнее окно} \\
+\midrule
+1 & 0, 2, 4, 6, 8, 10, 12, 15 & 15, 16, 17, 18, 19 \\
+3 & 0, 1, 2, 3, 4, 5, 6, 7 & 7, 10, 13, 16, 19 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+В обучении при шаге 1 повторяющиеся окна встречаются в 7 клипах, при шаге 3 — в 14. В 8 из этих 14 требуется дополнение последним кадром. В валидации у всех 226 клипов по восемь различных окон для каждого шага.
+
+\subsection{Временная размерность в SimpleCNN3D}
+
+\begin{exhibit}
+\codecaption{Первый сверточный блок SimpleCNN3D}\label{c5-2}
+\begin{Verbatim}[fontsize=\footnotesize,frame=single,framesep=4pt]
+nn.Conv3d(in_channels, 32, kernel_size=3, padding=1, bias=False),
+nn.BatchNorm3d(32),
+nn.ReLU(inplace=True),
+nn.MaxPool3d(kernel_size=(1, 2, 2), stride=(1, 2, 2)),
+\end{Verbatim}
+\end{exhibit}
+
+При контрольном проходе нулевого тензора 1 $\times$ 3 $\times$ 5 $\times$ 128 $\times$ 128 временная размерность после трех операций пулинга составила 5, 3 и 2. Во второй и третьей операциях ceil\_\allowbreak{}mode=True сохраняет крайнее неполное окно. После усреднения по времени, высоте и ширине регрессор выдал тензор 1 $\times$ 2.
+
+Для сравнения выбиралась эпоха с максимальным средним CCC по клипам. При равных значениях предпочтение отдавалось модели с меньшими потерями на валидации. Прогноз клипа вычислялся как среднее по восьми окнам.
+
+\section{Результаты и их обсуждение}
+
+\subsection{Кривые обучения и лучшие модели}
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task05-01.png}
+\captionof{figure}{Потери и средний CCC при двух шагах выборки}\label{f5-1}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Качество регрессии при двух шагах выборки}\label{t5-5}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.26\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.77\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.91\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.19\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Группа} & \textbf{Эпоха} & \textbf{CCC V} & \textbf{CCC A} & \textbf{CCC сред.} & \textbf{MAE V} & \textbf{MAE A} \\
+\midrule
+Шаг 1 & 30 & 0,0660 & 0,1035 & 0,0847 & 0,2747 & 0,2133 \\
+Шаг 3 & 30 & 0,1598 & 0,2477 & 0,2037 & 0,2741 & 0,1865 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Клиповые ошибки, потери и пороговая точность}\label{t5-6}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.12\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.84\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.98\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.12\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Группа} & \textbf{Потери} & \textbf{RMSE V} & \textbf{RMSE A} & \textbf{Точн. V, \%} & \textbf{Точн. A, \%} & \textbf{CCC на 30-й} \\
+\midrule
+Шаг 1 & 0,5659 & 0,3565 & 0,2622 & 24,336 & 31,416 & 0,0847 \\
+Шаг 3 & 0,5328 & 0,3563 & 0,2366 & 26,106 & 34,956 & 0,2037 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+Для обоих шагов максимум среднего CCC достигнут на 30-й эпохе. При переходе от шага 1 к шагу 3 коэффициент увеличился на 0,1190. Пороговая точность показывает долю клипов с абсолютной ошибкой строго меньше 0,1 по каждой координате. Для расчета использованы 1~808 окон из 226 клипов.
+
+\begin{exhibit}
+\centering\footnotesize
+\captionof{table}{Средний CCC двух моделей на выбранных эпохах}\label{t5-7}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.72\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.04\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Шаг} & \textbf{1} & \textbf{5} & \textbf{10} & \textbf{15} & \textbf{20} & \textbf{25} & \textbf{30} \\
+\midrule
+1 & -0,0208 & 0,0381 & 0,0638 & 0,0151 & 0,0111 & 0,0261 & 0,0847 \\
+3 & -0,0483 & 0,0224 & 0,0948 & 0,1101 & 0,1016 & 0,1379 & 0,2037 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+На пятой эпохе шаг 1 опережал шаг 3. К тридцатой эпохе выше оказался результат шага 3. Оценка по одной ранней эпохе изменила бы вывод. Обе кривые достигают максимума на границе наблюдаемого интервала.
+
+\subsection{Характер ошибок и влияние шага}
+
+При увеличении шага разность CCC по valence составляет 0,0938, по arousal — 0,1442. Пунктир показывает точное совпадение с разметкой. Сопоставление двух диаграмм показывает, где прогнозы концентрируются по сравнению с диапазоном целей.
+
+На 101 клипе из новых для обучения источников средний CCC равен 0,0366 для шага 1 и 0,1893 для шага 3. Эта подгруппа используется как диагностика чувствительности оценки к источнику.
+
+\begin{exhibit}
+\centering
+\includegraphics[width=\linewidth,height=.48\textheight,keepaspectratio]{figures/task05-02.png}
+\captionof{figure}{Клиповые прогнозы и разметка для обоих шагов}\label{f5-2}
+\end{exhibit}
+
+\begin{exhibit}
+\centering\small
+\captionof{table}{Парное сравнение абсолютных ошибок двух шагов}\label{t5-8}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=0.75\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.3\hsize\linewidth=\hsize\raggedleft\arraybackslash}X >{\hsize=1.3\hsize\linewidth=\hsize\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Цель} & \textbf{Лучше} & \textbf{Хуже} & \textbf{MAE 1 / 3} & \textbf{CCC 1 / 3} \\
+\midrule
+Valence & 108 & 118 & 0,2747 / 0,2741 & 0,0660 / 0,1598 \\
+Arousal & 123 & 103 & 0,2133 / 0,1865 & 0,1035 / 0,2477 \\
+\bottomrule
+\end{tabularx}
+\end{exhibit}
+
+При переходе от шага 1 к шагу 3 MAE для arousal снизилась с 0,2133 до 0,1865, а для valence изменилась лишь с 0,2747 до 0,2741. Более длительное окно может лучше передавать медленные изменения мимики, но при редком отборе кадров часть кратковременных движений теряется.
+
+\section{Заключение}
+
+При фиксированном числе кадров переход от соседних кадров к каждому третьему расширил охват окна с пяти до тринадцати позиций. Преимущество более длинного интервала особенно заметно для arousal.
+
+На учебной валидации больший средний CCC показал шаг 3. Для шага 1 он составляет 0,0847, для шага 3 — 0,2037.
+
+Больший временной охват изменяет информацию, доступную сети, даже при одинаковом числе кадров. Полученная разность относится к одному запуску каждой группы и данному курсовому разбиению. Независимая тестовая оценка требует соответствующих медиа OMG.
+
+\nonumbersection{Список использованных источников}
+
+\begingroup\small\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\item Практические задания по курсу «Нейронные сети». Тема «Аудиовизуальное распознавание эмоций». Методические указания к заданию 5.
+
+\item Barros P. et al. The OMG-Emotion Behavior Dataset. IJCNN. 2018.\sourceurl{https://arxiv.org/abs/1803.05434}
+
+\item Lin L. I-K. A Concordance Correlation Coefficient to Evaluate Reproducibility. Biometrics. 1989. Vol. 45. P. 255–268.\sourceurl{https://doi.org/10.2307/2532051}
+
+\end{enumerate}\endgroup

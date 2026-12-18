@@ -1,0 +1,116 @@
+dataset:
+  train:
+    local:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      file_list: my_work/data/OMGEmotionChallenge/train_data_with_landmarks.txt
+    server:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      file_list: my_work/data/OMGEmotionChallenge/train_data_with_landmarks.txt
+  valid:
+    local:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      file_list: my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt
+    server:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      file_list: my_work/data/OMGEmotionChallenge/valid_data_with_landmarks.txt
+seed: 1234
+net:
+  type: ResNet18
+  depth: 18
+  softmax_size: 2
+  pretrained: true
+  fine_tune: false
+parser:
+  max_num_clips: 0
+  max_num_samples: 32
+preproc:
+  data_frame:
+    width: 128
+    height: 128
+    depth: 1
+  is_color: true
+  mean:
+  - 123.675
+  - 116.28
+  - 103.53
+  scale:
+  - 0.01712475
+  - 0.017507
+  - 0.01742919
+  crop_size: 128
+  aug:
+    pad: 0
+    color: RGB
+    use_cutout: false
+    use_mirroring: false
+    use_random_crop: false
+    use_center_crop: false
+    use_random_gray: false
+sampler:
+  samples_is_randomize: false
+  step_size_for_samples: 4
+  windows_per_clip: 1
+train_batcher:
+  batch: 32
+  queue_size: 4
+  disk_reader_process_num: 1
+valid_batcher:
+  batch: 32
+  queue_size: 4
+  disk_reader_process_num: 1
+batch_proc:
+  use_pin_memory: false
+  use_async: false
+opt:
+  type: Adam
+  lr: 0.0002
+  momentum: 0.9
+  weight_decay: 0.0001
+lr_scheduler:
+  type: MultiStepLR
+  milestones:
+  - 16
+  - 24
+  gamma: 0.2
+  use_linear_decay: true
+  scale_lr:
+  - 1.0
+  - 1
+  scale_lr_fc:
+  - 1.0
+  - 1
+train:
+  cuda_device: 0
+  epochs: 30
+  steps_per_epoch: 0
+  validate_every_epochs: 1
+  snapshot_every_epochs: 0
+  early_stopping_patience: 0
+  step_print: 0
+  experiment_name: Task4_ResNet18_NoAug
+losses:
+  MSE:
+    w: 1.0
+ini_net:
+  local: ''
+  server: ''
+logging:
+  log_dir:
+    local: results/task4_resnet18
+    server: results/task4_resnet18
+  tb_log_dir:
+    local: results/task4_resnet18/tb_logs
+    server: results/task4_resnet18/tb_logs
+  snapshot_dir:
+    local: results/task4_resnet18/snapshots
+    server: results/task4_resnet18/snapshots
+test:
+  dataset:
+    local:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      test_file_list: my_work/data/OMGEmotionChallenge/test_data_with_landmarks.txt
+    server:
+      data_root: my_work/data/OMGEmotionChallenge/frames
+      test_file_list: my_work/data/OMGEmotionChallenge/test_data_with_landmarks.txt
+  cuda_device: 0
+  file_model: results/task4_resnet18/snapshots/Task4_ResNet18_NoAug_cuda0/Task4_ResNet18_NoAug_cuda0_best.model
